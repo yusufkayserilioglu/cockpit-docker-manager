@@ -5,7 +5,6 @@ class CockpitService {
   }
 
   init() {
-    // Cockpit.js kontrolü
     if (typeof window !== 'undefined' && window.cockpit) {
       this.cockpit = window.cockpit
     } else {
@@ -14,7 +13,6 @@ class CockpitService {
   }
 
   loadCockpitScript() {
-    // Cockpit.js yükleme denemesi
     try {
       const script = document.createElement('script')
       script.src = '../base1/cockpit.js'
@@ -25,11 +23,11 @@ class CockpitService {
       }
       document.head.appendChild(script)
     } catch (error) {
-      // Sessizce devam et
+      console.warn('Cockpit.js yüklenemedi:', error)
     }
   }
 
-  async executeCommand(command, args = []) {
+  async executeCommand(command, args = [], options = {}) {
     return new Promise((resolve, reject) => {
       if (!this.cockpit) {
         reject(new Error('Cockpit.js not available. This app requires Cockpit environment.'))
@@ -38,7 +36,8 @@ class CockpitService {
 
       try {
         const proc = this.cockpit.spawn([command, ...args], {
-          err: 'message'
+          err: 'message',
+          ...options
         })
 
         let output = ''
@@ -54,7 +53,7 @@ class CockpitService {
         })
 
         proc.done(() => {
-          resolve(output)
+          resolve(output.trim())
         })
       } catch (error) {
         reject(new Error(`Command execution error: ${error.message}`))
@@ -69,8 +68,10 @@ class CockpitService {
         '{{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Command}}\t{{.Status}}\t{{.Ports}}\t{{.CreatedAt}}'
       ])
       
-      return this.parseContainers(output)
+      const containers = this.parseContainers(output)
+      return Array.isArray(containers) ? containers : []
     } catch (error) {
+      console.error('Docker containers error:', error)
       throw new Error(`Docker container listesi alınamadı: ${error.message}`)
     }
   }
@@ -88,26 +89,15 @@ class CockpitService {
     }
   }
 
-  async inspectContainer(containerId) {
-    try {
-      const output = await this.executeCommand('docker', ['inspect', containerId])
-      return JSON.stringify(JSON.parse(output), null, 2)
-    } catch (error) {
-      throw new Error(`Container inspect başarısız: ${error.message}`)
-    }
-  }
-
   async getContainerDetails(containerId) {
     try {
       const output = await this.executeCommand('docker', ['inspect', containerId])
       const inspectData = JSON.parse(output)[0]
       
-      // Network bilgilerini al
       const networks = inspectData.NetworkSettings?.Networks || {}
       const networkName = Object.keys(networks)[0] || 'bridge'
       const networkInfo = networks[networkName] || {}
 
-      // Volume bilgilerini al
       const mounts = inspectData.Mounts || []
       const volumes = mounts.map(mount => ({
         source: mount.Source,
@@ -116,11 +106,37 @@ class CockpitService {
         mode: mount.Mode
       }))
 
+      // Port mappings'i parse et
+      const ports = []
+      const portBindings = inspectData.NetworkSettings?.Ports || {}
+      Object.keys(portBindings).forEach(containerPort => {
+        const hostPorts = portBindings[containerPort]
+        if (hostPorts) {
+          hostPorts.forEach(hostPort => {
+            ports.push(`${hostPort.HostIp || '0.0.0.0'}:${hostPort.HostPort}->${containerPort}`)
+          })
+        } else {
+          ports.push(containerPort)
+        }
+      })
+
+      // Container size'ı al (eğer mümkünse)
+      let containerSize = null
+      try {
+        const sizeOutput = await this.executeCommand('docker', ['inspect', '--format', '{{.SizeRw}}', containerId])
+        if (sizeOutput && sizeOutput !== '<no value>') {
+          containerSize = this.formatBytes(parseInt(sizeOutput))
+        }
+      } catch (error) {
+        // Size bilgisi alınamadı, önemli değil
+      }
+
       return {
         id: inspectData.Id,
         name: inspectData.Name?.replace('/', ''),
         image: inspectData.Config?.Image,
         imageId: inspectData.Image,
+        command: inspectData.Config?.Cmd?.join(' ') || inspectData.Path || '',
         created: new Date(inspectData.Created).toLocaleString('tr-TR'),
         state: inspectData.State?.Status,
         running: inspectData.State?.Running,
@@ -128,82 +144,138 @@ class CockpitService {
         finishedAt: inspectData.State?.FinishedAt ? new Date(inspectData.State.FinishedAt).toLocaleString('tr-TR') : null,
         restartPolicy: inspectData.HostConfig?.RestartPolicy?.Name || 'no',
         ipAddress: networkInfo.IPAddress || '',
-        ipPrefixLen: networkInfo.IPPrefixLen || '',
+        ipPrefixLen: networkInfo.IPPrefixLen || networkInfo.PrefixLen || '',
         gateway: networkInfo.Gateway || '',
         macAddress: networkInfo.MacAddress || '',
         volumes: volumes,
+        ports: ports,
         memoryLimit: inspectData.HostConfig?.Memory || 0,
         cpuShares: inspectData.HostConfig?.CpuShares || 0,
-        rawInspect: JSON.stringify(inspectData, null, 2)
+        containerSize: containerSize,
+        env: inspectData.Config?.Env || []
       }
     } catch (error) {
       throw new Error(`Container detayları alınamadı: ${error.message}`)
     }
   }
 
-  async getContainerLogs(containerId, lines = 100) {
+  async getImageDetails(imageId) {
     try {
-      const output = await this.executeCommand('docker', ['logs', '--tail', lines.toString(), '--timestamps', containerId])
+      const output = await this.executeCommand('docker', ['inspect', imageId])
+      const inspectData = JSON.parse(output)[0]
+      
+      // RepoTags'den tag bilgilerini al
+      const tags = inspectData.RepoTags || []
+      
+      // Config bilgilerini al
+      const config = inspectData.Config || {}
+      
+      // Exposed ports'u parse et
+      const exposedPorts = []
+      if (config.ExposedPorts) {
+        Object.keys(config.ExposedPorts).forEach(port => {
+          exposedPorts.push(port)
+        })
+      }
+      
+      // Entrypoint ve Cmd'yi string'e çevir
+      const entrypoint = config.Entrypoint ? 
+        (Array.isArray(config.Entrypoint) ? config.Entrypoint.join(' ') : config.Entrypoint) : null
+      const command = config.Cmd ? 
+        (Array.isArray(config.Cmd) ? config.Cmd.join(' ') : config.Cmd) : null
+
+      return {
+        id: inspectData.Id,
+        tags: tags,
+        entrypoint: entrypoint,
+        command: command,
+        created: new Date(inspectData.Created).toLocaleString('tr-TR'),
+        author: inspectData.Author || '',
+        size: inspectData.Size ? this.formatBytes(inspectData.Size) : '',
+        architecture: inspectData.Architecture || '',
+        os: inspectData.Os || '',
+        exposedPorts: exposedPorts,
+        env: config.Env || [],
+        workingDir: config.WorkingDir || '',
+        user: config.User || ''
+      }
+    } catch (error) {
+      throw new Error(`Image detayları alınamadı: ${error.message}`)
+    }
+  }
+
+  async getContainerStats(containerId) {
+    try {
+      const output = await this.executeCommand('docker', ['stats', '--no-stream', '--format', 
+        '{{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}', containerId])
+      
+      const lines = output.split('\n').filter(line => line.trim())
+      if (lines.length === 0) return null
+
+      const parts = lines[0].split('\t')
+      const memUsage = parts[2] || '0B / 0B'
+      const [memUsed, memTotal] = memUsage.split(' / ')
+
+      return {
+        cpuPercentage: parseFloat(parts[1]?.replace('%', '') || '0'),
+        memoryUsage: memUsed || '0B',
+        memoryLimit: memTotal || '0B',
+        memoryPercentage: parseFloat(parts[3]?.replace('%', '') || '0')
+      }
+    } catch (error) {
+      console.error('Container stats error:', error)
+      return null
+    }
+  }
+
+  // Helper method for formatting bytes
+  formatBytes(bytes) {
+    if (!bytes || bytes === 0) return '0 Bytes'
+    
+    const k = 1024
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+  }
+
+  async getContainerLogs(containerId, lines = null, since = null) {
+    try {
+      const args = ['logs']
+      
+      if (lines && lines > 0) {
+        // İlk yükleme için hızlı başlatma - sadece son X satır
+        args.push('--tail', lines.toString())
+      }
+      
+      if (since) {
+        // Belirli bir zamandan itibaren logları al (timezone safe)
+        args.push('--since', since)
+      }
+      
+      // Timestamps ekle
+      args.push('--timestamps', containerId)
+      
+      const output = await this.executeCommand('docker', args)
       return output
     } catch (error) {
       throw new Error(`Container logları alınamadı: ${error.message}`)
     }
   }
 
-  async followContainerLogs(containerId, callback) {
+  // Sistem zamanını al (timezone safe)
+  async getSystemTime() {
     try {
-      if (!this.cockpit) {
-        throw new Error('Cockpit.js not available')
-      }
-
-      const proc = this.cockpit.spawn(['docker', 'logs', '-f', '--timestamps', containerId], {
-        err: 'message'
-      })
-
-      proc.stream((data) => {
-        callback(data)
-      })
-
-      proc.fail(() => {
-        // Sessizce devam et
-      })
-
-      return proc // Return process to allow stopping
+      const output = await this.executeCommand('date', ['+%Y-%m-%dT%H:%M:%S'])
+      return output.trim()
     } catch (error) {
-      throw new Error(`Log takibi başlatılamadı: ${error.message}`)
+      console.error('Sistem zamanı alınamadı:', error)
+      // Fallback: ISO string kullan
+      return new Date().toISOString().split('.')[0]
     }
   }
 
-  async updateResourceLimits(containerId, memory, cpuShares) {
-    try {
-      const args = ['update']
-      
-      if (memory) {
-        args.push('--memory', memory)
-      }
-      
-      if (cpuShares) {
-        args.push('--cpu-shares', cpuShares.toString())
-      }
-      
-      args.push(containerId)
-      
-      await this.executeCommand('docker', args)
-      return true
-    } catch (error) {
-      throw new Error(`Resource limitleri güncellenemedi: ${error.message}`)
-    }
-  }
-
-  async inspectImage(imageId) {
-    try {
-      const output = await this.executeCommand('docker', ['inspect', imageId])
-      return JSON.stringify(JSON.parse(output), null, 2)
-    } catch (error) {
-      throw new Error(`Image inspect başarısız: ${error.message}`)
-    }
-  }
-
+  // Container yönetim metodları
   async startContainer(containerId) {
     try {
       await this.executeCommand('docker', ['start', containerId])
@@ -231,6 +303,31 @@ class CockpitService {
     }
   }
 
+  async updateResourceLimits(containerId, memory, cpuShares) {
+    try {
+      const args = ['update']
+      
+      if (memory && memory.trim() !== '') {
+        args.push('--memory', memory.trim())
+      }
+      
+      if (cpuShares && cpuShares.toString().trim() !== '') {
+        args.push('--cpu-shares', cpuShares.toString().trim())
+      }
+      
+      if (args.length === 1) {
+        throw new Error('En az bir resource limit belirtilmelidir')
+      }
+      
+      args.push(containerId)
+      
+      await this.executeCommand('docker', args)
+      return true
+    } catch (error) {
+      throw new Error(`Resource limitleri güncellenemedi: ${error.message}`)
+    }
+  }
+
   async removeContainer(containerId) {
     try {
       await this.executeCommand('docker', ['rm', '-f', containerId])
@@ -240,6 +337,7 @@ class CockpitService {
     }
   }
 
+  // Image yönetim metodları
   async removeImage(imageId) {
     try {
       await this.executeCommand('docker', ['rmi', imageId])
@@ -258,35 +356,35 @@ class CockpitService {
     }
   }
 
+  // Parser metodları - temizlenmiş
   parseContainers(output) {
-    const lines = output.split('\n').filter(line => line.trim())
-    
-    if (lines.length === 0) return []
-
-    const containers = lines.map((line, index) => {
-      const parts = line.split('\t')
-      
-      const container = {
-        id: parts[0] || '',
-        name: parts[1] || `container-${index}`,
-        image: parts[2] || 'unknown',
-        command: parts[3] || '',
-        status: parts[4] || '',
-        ports: parts[5] || '',
-        created: parts[6] || '',
-        state: this.getStateFromStatus(parts[4] || ''),
-        cpu: '0%',
-        memory: '0 MB',
-        networks: 'bridge',
-        mounts: 'No mounts',
-        inspect: null,
-        expanded: false
+    try {
+      if (!output || typeof output !== 'string') {
+        return []
       }
+
+      const lines = output.split('\n').filter(line => line.trim())
       
-      return container
-    })
-    
-    return containers
+      if (lines.length === 0) return []
+
+      return lines.map(line => {
+        const parts = line.split('\t')
+        
+        return {
+          id: parts[0] || '',
+          name: parts[1] || '',
+          image: parts[2] || 'unknown',
+          command: parts[3] || '',
+          status: parts[4] || '',
+          ports: parts[5] || '',
+          created: parts[6] || '',
+          state: this.getStateFromStatus(parts[4] || '')
+        }
+      })
+    } catch (error) {
+      console.error('Parse containers error:', error)
+      return []
+    }
   }
 
   parseImages(output) {
@@ -294,31 +392,20 @@ class CockpitService {
     
     if (lines.length === 0) return []
 
-    const images = lines.map((line, index) => {
+    return lines.map(line => {
       const parts = line.split('\t')
-      
       const repository = parts[1] || ''
       const tag = parts[2] || 'latest'
       
-      const image = {
+      return {
         id: parts[0] || '',
         name: repository === '<none>' ? '<none>:<none>' : `${repository}:${tag}`,
         repository,
-        tags: tag,
+        tag,
         created: parts[3] || '',
-        size: parts[4] || '',
-        architecture: 'amd64',
-        author: '',
-        entrypoint: '',
-        command: '',
-        inspect: null,
-        expanded: false
+        size: parts[4] || ''
       }
-      
-      return image
     })
-    
-    return images
   }
 
   getStateFromStatus(status) {

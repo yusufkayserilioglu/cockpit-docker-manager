@@ -1,289 +1,168 @@
 <template>
-  <div class="pf-v5-c-page__main-section">
-    <div class="pf-v5-c-content">
-      <h1 class="pf-v5-c-title pf-m-2xl">Container ve Image Yönetimi</h1>
-      <p class="pf-v5-u-mb-lg">
-        <strong>Cockpit.js entegrasyonu</strong> ile gerçek zamanlı Docker container ve image yönetimi
-      </p>
-    </div>
-
-    <!-- Alert for errors -->
-    <div v-if="error" class="pf-v5-c-alert pf-m-danger pf-v5-u-mb-md">
+    <!-- Alert for errors - Floating top right -->
+    <div v-if="error" class="alert-toast pf-v5-c-alert pf-m-danger">
       <div class="pf-v5-c-alert__icon">
         <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
       </div>
       <p class="pf-v5-c-alert__title">
-        <strong>Hata!</strong>
+        <strong>{{ $t('error') }}</strong>
       </p>
       <div class="pf-v5-c-alert__description">
         {{ error }}
       </div>
       <div class="pf-v5-c-alert__action">
-        <button class="pf-v5-c-button pf-m-plain" type="button" @click="error = null">
+        <button class="pf-v5-c-button pf-m-plain" type="button" @click.prevent="clearError">
           <i class="fas fa-times" aria-hidden="true"></i>
         </button>
       </div>
     </div>
 
-    <!-- Success Alert -->
-    <div v-if="successMessage" class="pf-v5-c-alert pf-m-success pf-v5-u-mb-md">
+    <!-- Success Alert - Floating top right -->
+    <div v-if="successMessage" class="alert-toast pf-v5-c-alert pf-m-success">
       <div class="pf-v5-c-alert__icon">
         <i class="fas fa-check-circle" aria-hidden="true"></i>
       </div>
       <p class="pf-v5-c-alert__title">
-        <strong>Başarılı!</strong>
+        <strong>{{ $t('success') }}</strong>
       </p>
       <div class="pf-v5-c-alert__description">
         {{ successMessage }}
       </div>
       <div class="pf-v5-c-alert__action">
-        <button class="pf-v5-c-button pf-m-plain" type="button" @click="successMessage = null">
+        <button class="pf-v5-c-button pf-m-plain" type="button" @click.prevent="clearSuccess">
           <i class="fas fa-times" aria-hidden="true"></i>
         </button>
       </div>
     </div>
 
-    <!-- Info Alert for Cockpit -->
-    <div v-if="!cockpitAvailable" class="pf-v5-c-alert pf-m-info pf-v5-u-mb-md">
-      <div class="pf-v5-c-alert__icon">
-        <i class="fas fa-info-circle" aria-hidden="true"></i>
-      </div>
-      <p class="pf-v5-c-alert__title">
-        <strong>Cockpit.js Bulunamadı</strong>
-      </p>
-      <div class="pf-v5-c-alert__description">
-        Docker komutları çalıştırılamıyor. Bu uygulama Cockpit web konsolu ortamında çalışmalıdır.
-      </div>
-    </div>
-
     <!-- Containers Section -->
-    <section class="pf-v5-u-mb-xl">
+    <section class="pf-v5-c-page__main-section">
       <div class="pf-v5-c-card">
         <div class="pf-v5-c-card__title">
           <h2 class="pf-v5-c-title pf-m-xl">
             <i class="fas fa-cube pf-v5-u-mr-sm"></i>
-            Containers
+            {{ $t('containers') }}
             <span class="pf-v5-c-badge pf-m-read pf-v5-u-ml-sm">
-              {{ containers.length }}
+              {{ containers?.length || 0 }}
             </span>
           </h2>
         </div>
+        
         <div class="pf-v5-c-card__body" style="padding: 0;">
-          <ContainerTable 
-            :containers="containers" 
-            :loading="loading.containers"
+          <ContainerTable
+            v-if="containers && cockpitService"
+            :containers="containers"
+            :loading="loading"
             :cockpit-service="cockpitService"
-            @container-updated="loadContainers"
+            @container-updated="handleContainerUpdate"
+            @error="handleError"
+            @success="handleSuccess"
           />
+          
+          <div v-else-if="!cockpitService" class="pf-v5-c-empty-state pf-v5-u-p-lg">
+            <div class="pf-v5-c-empty-state__content">
+              <i class="fas fa-exclamation-triangle pf-v5-c-empty-state__icon"></i>
+              <h2 class="pf-v5-c-title pf-m-lg">{{ $t('cockpitServiceNotStarted') }}</h2>
+              <div class="pf-v5-c-empty-state__body">
+                {{ $t('cockpitEnvironmentNotFound') }}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
-
-    <!-- Images Section -->
-    <section>
-      <div class="pf-v5-c-card">
-        <div class="pf-v5-c-card__title">
-          <h2 class="pf-v5-c-title pf-m-xl">
-            <i class="fas fa-layer-group pf-v5-u-mr-sm"></i>
-            Images
-            <span class="pf-v5-c-badge pf-m-read pf-v5-u-ml-sm">
-              {{ images.length }}
-            </span>
-          </h2>
-        </div>
-        <div class="pf-v5-c-card__body" style="padding: 0;">
-          <ImageTable 
-            :images="images" 
-            :loading="loading.images"
-            @image-action="handleImageAction"
-            @refresh="loadImages"
-          />
-        </div>
-      </div>
-    </section>
-  </div>
 </template>
 
 <script>
 import ContainerTable from '@/components/ContainerTable.vue'
-import ImageTable from '@/components/ImageTable.vue'
 import { CockpitService } from '@/services/cockpitService.js'
 
 export default {
   name: 'ContainerManager',
   components: {
-    ContainerTable,
-    ImageTable
+    ContainerTable
   },
+  emits: ['updated'],
   data() {
     return {
       containers: [],
-      images: [],
-      loading: {
-        containers: false,
-        images: false
-      },
+      loading: false,
       error: null,
       successMessage: null,
-      cockpitService: null,
-      cockpitAvailable: false
+      cockpitService: null
     }
   },
   async mounted() {
-    this.cockpitService = new CockpitService()
-    await this.checkCockpitAvailability()
-    await this.loadAll()
+    try {
+      this.cockpitService = new CockpitService()      
+      await this.loadContainers()
+    } catch (error) {
+      this.error = `${this.$t('applicationStartError')}: ${error.message}`
+    }
   },
   methods: {
-    async checkCockpitAvailability() {
-      // Check if cockpit is available
-      this.cockpitAvailable = typeof window !== 'undefined' && window.cockpit
-    },
+    async loadContainers(silent = false) {
+      if (!this.cockpitService) {
+        this.error = this.$t('cockpitServiceNotStarted')
+        return
+      }
 
-    async loadAll() {
-      await Promise.all([
-        this.loadContainers(),
-        this.loadImages()
-      ])
-    },
-    
-    async loadContainers() {
-      this.loading.containers = true
+      if (!silent) {
+        this.loading = true
+      }
       this.error = null
       
       try {
-        this.containers = await this.cockpitService.getContainers()
+        const containerList = await this.cockpitService.getContainers()
+        const newContainers = Array.isArray(containerList) ? containerList : []
+        
+        // Update container list
+        this.containers = newContainers
+        
       } catch (error) {
-        this.error = `Container'lar yüklenirken hata oluştu: ${error.message}`
+        this.error = `${this.$t('containersLoadError')}: ${error.message}`
         this.containers = []
       } finally {
-        this.loading.containers = false
+        this.loading = false
       }
     },
 
-    async loadImages() {
-      this.loading.images = true
+    async refreshContainers() {
+      // Public method for global refresh
+      await this.loadContainers(false)
+    },
+
+    async handleContainerUpdate() {
+      // For updates coming from container table (silent update)
+      this.successMessage = this.$t('containerOperationSuccess')
+      await this.loadContainers(true) // silent = true
+      this.clearSuccessAfterDelay()
       
-      try {
-        this.images = await this.cockpitService.getImages()
-      } catch (error) {
-        this.error = `Image'lar yüklenirken hata oluştu: ${error.message}`
-        this.images = []
-      } finally {
-        this.loading.images = false
-      }
+      // Notify parent
+      this.$emit('updated')
     },
 
-    // Gereksiz metodları kaldırdım
-    // Sadece temel CRUD işlemleri kaldı
-
-    async handleContainerAction(action, container) {
-      try {
-        this.error = null
-        this.successMessage = null
-
-        switch (action) {
-          case 'start':
-            await this.cockpitService.startContainer(container.id)
-            this.successMessage = `Container "${container.name}" başlatıldı`
-            break
-            
-          case 'stop':
-            await this.cockpitService.stopContainer(container.id)
-            this.successMessage = `Container "${container.name}" durduruldu`
-            break
-            
-          case 'restart':
-            await this.cockpitService.restartContainer(container.id)
-            this.successMessage = `Container "${container.name}" yeniden başlatıldı`
-            break
-            
-          case 'remove':
-            if (confirm(`"${container.name}" container'ını silmek istediğinizden emin misiniz?\n\nBu işlem geri alınamaz!`)) {
-              await this.cockpitService.removeContainer(container.id)
-              this.successMessage = `Container "${container.name}" silindi`
-            } else {
-              return
-            }
-            break
-            
-          case 'inspect':
-            try {
-              const inspectData = await this.cockpitService.inspectContainer(container.id)
-              container.inspect = inspectData
-              this.successMessage = `Container "${container.name}" detayları yüklendi`
-              return
-            } catch (error) {
-              container.inspect = `Inspect bilgileri alınamadı: ${error.message}`
-              this.error = `Container inspect başarısız: ${error.message}`
-              return
-            }
-            
-          default:
-            return
-        }
-        
-        await this.loadContainers()
-        
-      } catch (error) {
-        this.error = `Container işlemi başarısız: ${error.message}`
-      }
+    handleError(errorMessage) {
+      this.error = errorMessage
+    },
+    
+    handleSuccess(successMessage) {
+      this.successMessage = successMessage
+      this.clearSuccessAfterDelay()
     },
 
-    async handleImageAction(action, image) {
-      try {
-        this.error = null
-        this.successMessage = null
-        
-        console.log(`Image action: ${action} on ${image.name}`)
+    clearError() {
+      this.error = null
+    },
 
-        switch (action) {
-          case 'remove':
-            if (confirm(`"${image.name}" image'ını silmek istediğinizden emin misiniz?\n\nBu işlem geri alınamaz!`)) {
-              await this.cockpitService.removeImage(image.id)
-              this.successMessage = `Image "${image.name}" silindi`
-            } else {
-              return // User cancelled
-            }
-            break
-            
-          case 'pull':
-            const imageName = image.name.includes('<none>') ? image.repository : image.name
-            if (!imageName || imageName === '<none>') {
-              this.error = 'Bu image için pull işlemi yapılamaz (name eksik)'
-              return
-            }
-            await this.cockpitService.pullImage(imageName)
-            this.successMessage = `Image "${imageName}" güncellendi`
-            break
-            
-          case 'run':
-            // For now, just show a message - actual container creation would need more parameters
-            this.successMessage = `Container oluşturma özelliği henüz mevcut değil. Docker CLI kullanın: docker run ${image.name}`
-            return
-            
-          case 'inspect':
-            try {
-              const inspectData = await this.cockpitService.inspectImage(image.id)
-              image.inspect = inspectData
-              this.successMessage = `Image "${image.name}" detayları yüklendi`
-              return // Don't reload images for inspect
-            } catch (error) {
-              image.inspect = `Inspect bilgileri alınamadı: ${error.message}`
-              this.error = `Image inspect başarısız: ${error.message}`
-              return
-            }
-            
-          default:
-            console.warn(`Unknown image action: ${action}`)
-            return
-        }
-        
-        await this.loadImages()
-        
-      } catch (error) {
-        this.error = `Image işlemi başarısız: ${error.message}`
-      }
+    clearSuccess() {
+      this.successMessage = null
+    },
+
+    clearSuccessAfterDelay() {
+      setTimeout(() => {
+        this.successMessage = null
+      }, 3000)
     }
   }
 }
@@ -292,6 +171,30 @@ export default {
 <style scoped>
 .pf-v5-c-page__main-section {
   padding: 1.5rem;
+}
+
+/* Toast Alert Styles - Floating top right */
+.alert-toast {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 9999;
+  min-width: 350px;
+  max-width: 450px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: slideInFromRight 0.4s ease-out;
+}
+
+/* Alert animations */
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .pf-v5-c-alert {
@@ -309,9 +212,31 @@ export default {
   }
 }
 
+/* Mobile responsive */
 @media (max-width: 768px) {
   .pf-v5-c-page__main-section {
     padding: 1rem;
+  }
+
+  /* Mobile alert settings */
+  .alert-toast {
+    top: 60px;
+    right: 10px;
+    left: 10px;
+    min-width: unset;
+    max-width: unset;
+    width: calc(100% - 20px);
+  }
+
+  @keyframes slideInFromRight {
+    from {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 </style>
