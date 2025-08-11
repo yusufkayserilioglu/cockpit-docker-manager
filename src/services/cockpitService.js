@@ -356,6 +356,120 @@ class CockpitService {
     }
   }
 
+  // Container çalıştırma metodu - YENİ
+  async runContainer(config) {
+    try {
+      const args = ['run']
+      
+      // Detached mode (arka planda çalıştır)
+      args.push('-d')
+      
+      // Container name
+      if (config.containerName) {
+        args.push('--name', config.containerName)
+      }
+      
+      // Memory limit
+      if (config.memoryLimit) {
+        args.push('--memory', config.memoryLimit)
+      }
+      
+      // CPU shares
+      if (config.cpuShares) {
+        args.push('--cpu-shares', config.cpuShares.toString())
+      }
+      
+      // Interactive terminal
+      if (config.withTerminal) {
+        args.push('-it')
+      }
+      
+      // Links
+      if (config.links && config.links.length > 0) {
+        config.links.forEach(link => {
+          if (link.container) {
+            const linkStr = link.alias ? `${link.container}:${link.alias}` : link.container
+            args.push('--link', linkStr)
+          }
+        })
+      }
+      
+      // Port mappings
+      if (config.ports && config.ports.length > 0) {
+        config.ports.forEach(port => {
+          if (port.containerPort && port.hostPort) {
+            const portStr = `${port.hostPort}:${port.containerPort}/${port.protocol}`
+            args.push('-p', portStr)
+          }
+        })
+      }
+      
+      // Volume mounts
+      if (config.volumes && config.volumes.length > 0) {
+        config.volumes.forEach(volume => {
+          if (volume.containerPath && volume.hostPath) {
+            let volumeStr = `${volume.hostPath}:${volume.containerPath}`
+            if (volume.mode) {
+              volumeStr += `:${volume.mode}`
+            }
+            args.push('-v', volumeStr)
+          }
+        })
+      }
+      
+      // Environment variables
+      if (config.envVars && config.envVars.length > 0) {
+        config.envVars.forEach(env => {
+          if (env.key && env.value) {
+            args.push('-e', `${env.key}=${env.value}`)
+          }
+        })
+      }
+      
+      // Restart policy
+      if (config.restartPolicy && config.restartPolicy !== 'no') {
+        args.push('--restart', config.restartPolicy)
+      }
+      
+      // Image name
+      args.push(config.imageName)
+      
+      // Command
+      if (config.command && config.command.trim()) {
+        const commandParts = config.command.split(' ')
+        args.push(...commandParts)
+      }
+      
+      // Docker run komutunu çalıştır
+      const output = await this.executeCommand('docker', args)
+      return output // Container ID döner
+    } catch (error) {
+      throw new Error(`Container çalıştırma başarısız: ${error.message}`)
+    }
+  }
+
+  // Running containers'ı al (Link dropdown için)
+  async getRunningContainers() {
+    try {
+      const output = await this.executeCommand('docker', [
+        'ps', '--format', '{{.ID}}\t{{.Names}}'
+      ])
+      
+      const lines = output.split('\n').filter(line => line.trim())
+      
+      return lines.map(line => {
+        const parts = line.split('\t')
+        return {
+          id: parts[0] || '',
+          name: parts[1] || ''
+        }
+      })
+    } catch (error) {
+      console.error('Running containers error:', error)
+      return []
+    }
+  }
+
   // Parser metodları - temizlenmiş
   parseContainers(output) {
     try {

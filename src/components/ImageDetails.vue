@@ -9,26 +9,26 @@
         <div v-else-if="details" class="pf-v5-c-card">
             <div class="pf-v5-c-card__body">
 
-                <!-- Temel Bilgiler -->
+                <!-- Basic Information -->
                 <div class="info-section">
-                    <h4>Temel Bilgiler</h4>
+                    <h4>{{ $t('basicInfo') }}</h4>
                     <div class="pf-v5-l-grid pf-m-gutter">
 
                         <div class="pf-v5-l-grid__item pf-m-12-col">
                             <dl class="pf-v5-c-description-list pf-m-horizontal pf-m-compact">
                                 <div class="pf-v5-c-description-list__group">
-                                    <dt class="pf-v5-c-description-list__term">Image ID</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('imageId') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         <code class="image-id-full">{{ details.id }}</code>
                                         <button class="pf-v5-c-button pf-m-link pf-m-inline" type="button"
-                                            @click="copyToClipboard(details.id)" title="ID'yi kopyala">
+                                            @click="copyToClipboard(details.id)" :title="$t('copyId')">
                                             <i class="fas fa-copy"></i>
                                         </button>
                                     </dd>
                                 </div>
 
                                 <div class="pf-v5-c-description-list__group" v-if="details.tags && details.tags.length > 0">
-                                    <dt class="pf-v5-c-description-list__term">Tags</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('tags') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         <div class="tag-list">
                                             <span v-for="tag in details.tags" :key="tag" class="pf-v5-c-label pf-m-blue">
@@ -41,49 +41,49 @@
                                 </div>
 
                                 <div class="pf-v5-c-description-list__group" v-if="details.entrypoint">
-                                    <dt class="pf-v5-c-description-list__term">Entrypoint</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('entrypoint') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         <code class="entrypoint-full">{{ details.entrypoint }}</code>
                                     </dd>
                                 </div>
 
                                 <div class="pf-v5-c-description-list__group" v-if="details.command">
-                                    <dt class="pf-v5-c-description-list__term">Command</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('command') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         <code class="command-full">{{ details.command }}</code>
                                     </dd>
                                 </div>
 
                                 <div class="pf-v5-c-description-list__group">
-                                    <dt class="pf-v5-c-description-list__term">Oluşturulma</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('createdAt') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         {{ details.created }}
                                     </dd>
                                 </div>
 
                                 <div class="pf-v5-c-description-list__group" v-if="details.author">
-                                    <dt class="pf-v5-c-description-list__term">Author</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('author') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         {{ details.author }}
                                     </dd>
                                 </div>
 
                                 <div class="pf-v5-c-description-list__group" v-if="details.size">
-                                    <dt class="pf-v5-c-description-list__term">Size</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('size') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         {{ details.size }}
                                     </dd>
                                 </div>
 
                                 <div class="pf-v5-c-description-list__group" v-if="details.architecture">
-                                    <dt class="pf-v5-c-description-list__term">Architecture</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('architecture') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         {{ details.architecture }}
                                     </dd>
                                 </div>
 
                                 <div class="pf-v5-c-description-list__group" v-if="details.os">
-                                    <dt class="pf-v5-c-description-list__term">OS</dt>
+                                    <dt class="pf-v5-c-description-list__term">{{ $t('os') }}</dt>
                                     <dd class="pf-v5-c-description-list__description">
                                         {{ details.os }}
                                     </dd>
@@ -94,9 +94,9 @@
                     </div>
                 </div>
 
-                <!-- Port Bilgileri -->
+                <!-- Port Information -->
                 <div class="info-section" v-if="details.exposedPorts && details.exposedPorts.length > 0">
-                    <h4>Exposed Ports</h4>
+                    <h4>{{ $t('exposedPorts') }}</h4>
                     <div class="port-list">
                         <div v-for="port in details.exposedPorts" :key="port" class="port-item">
                             <code>{{ port }}</code>
@@ -106,7 +106,7 @@
 
                 <!-- Environment Variables -->
                 <div class="info-section" v-if="details.env && details.env.length > 0">
-                    <h4>Environment Variables</h4>
+                    <h4>{{ $t('environmentVariables') }}</h4>
                     <div class="env-list">
                         <div v-for="envVar in details.env" :key="envVar" class="env-item">
                             <code>{{ envVar }}</code>
@@ -116,7 +116,7 @@
 
                 <!-- Used by Containers -->
                 <div class="info-section">
-                    <h4>Used by Containers</h4>
+                    <h4>{{ $t('usedByContainers') }}</h4>
                     <div v-if="containersUsingImage && containersUsingImage.length > 0" class="container-list">
                         <div v-for="container in containersUsingImage" :key="container.id" class="container-item">
                             <div class="container-info">
@@ -138,7 +138,7 @@
                     <div v-else class="pf-v5-c-empty-state pf-m-sm">
                         <div class="pf-v5-c-empty-state__content">
                             <i class="fas fa-cube pf-v5-c-empty-state__icon" aria-hidden="true"></i>
-                            <p class="pf-v5-c-empty-state__body">Bu image'ı kullanan container bulunamadı</p>
+                            <p class="pf-v5-c-empty-state__body">{{ $t('noContainersUsingImage') }}</p>
                         </div>
                     </div>
                 </div>
@@ -150,7 +150,7 @@
             <div class="pf-v5-c-alert__icon">
                 <i class="fas fa-exclamation-circle"></i>
             </div>
-            <p class="pf-v5-c-alert__title">Image detayları yüklenemedi</p>
+            <p class="pf-v5-c-alert__title">{{ $t('imageDetailsLoadError') }}</p>
             <div class="pf-v5-c-alert__description">{{ error }}</div>
         </div>
     </div>
@@ -201,7 +201,7 @@ export default {
 
         async loadContainersUsingImage() {
             try {
-                // Tüm container'ları al ve bu image'ı kullananları filtrele
+                // Get all containers and filter those using this image
                 const allContainers = await this.cockpitService.getContainers()
                 this.containersUsingImage = allContainers.filter(container => 
                     container.image === this.image.name || 
@@ -209,7 +209,6 @@ export default {
                     container.image.includes(this.image.id.substring(0, 12))
                 )
             } catch (error) {
-                console.warn('Containers using image bilgisi alınamadı:', error)
                 this.containersUsingImage = []
             }
         },
@@ -227,10 +226,9 @@ export default {
         async copyToClipboard(text) {
             try {
                 await navigator.clipboard.writeText(text)
-                // Kısa süre için feedback göster
-                this.$emit('success', 'ID kopyalandı!')
+                // Show feedback briefly
+                this.$emit('success', this.$t('idCopied'))
             } catch (error) {
-                console.error('Clipboard copy failed:', error)
                 // Fallback - select text
                 this.selectText(text)
             }

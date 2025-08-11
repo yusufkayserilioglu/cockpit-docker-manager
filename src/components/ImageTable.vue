@@ -7,7 +7,7 @@
           <span class="pf-v5-c-spinner__lead-ball"></span>
           <span class="pf-v5-c-spinner__tail-ball"></span>
         </div>
-        <h2 class="pf-v5-c-title pf-m-lg">Image'lar yükleniyor...</h2>
+        <h2 class="pf-v5-c-title pf-m-lg">{{ $t('imagesLoading') }}</h2>
       </div>
     </div>
 
@@ -15,17 +15,17 @@
       <thead>
         <tr role="row">
           <th role="columnheader" scope="col" class="pf-v5-c-table__th pf-m-width-10">
-            <span class="pf-v5-screen-reader">Detayları aç/kapat</span>
+            <span class="pf-v5-screen-reader">{{ $t('expandCollapse') }}</span>
           </th>
-          <th role="columnheader" scope="col" class="pf-v5-c-table__th">Name</th>
-          <th role="columnheader" scope="col" class="pf-v5-c-table__th pf-m-width-15">Created</th>
-          <th role="columnheader" scope="col" class="pf-v5-c-table__th size-column">Size</th>
-          <th role="columnheader" scope="col" class="pf-v5-c-table__th pf-m-width-15">Actions</th>
+          <th role="columnheader" scope="col" class="pf-v5-c-table__th">{{ $t('name') }}</th>
+          <th role="columnheader" scope="col" class="pf-v5-c-table__th pf-m-width-15">{{ $t('created') }}</th>
+          <th role="columnheader" scope="col" class="pf-v5-c-table__th size-column">{{ $t('size') }}</th>
+          <th role="columnheader" scope="col" class="pf-v5-c-table__th pf-m-width-15">{{ $t('actions') }}</th>
         </tr>
       </thead>
       <tbody role="rowgroup">
         <template v-for="image in (images || [])" :key="image.id || image.name">
-          <!-- Ana image satırı -->
+          <!-- Main image row -->
           <tr role="row">
             <td role="gridcell" class="pf-v5-c-table__td pf-v5-c-table__toggle">
               <button
@@ -55,10 +55,10 @@
                   type="button"
                   @click.prevent="runImage(image)"
                   :disabled="actionLoading[image.id]"
-                  title="Run image"
+                  :title="$t('runImage')"
                 >
                   <i class="fas fa-play"></i>
-                  Run
+                  {{ $t('run') }}
                 </button>
                 
                 <button 
@@ -66,7 +66,7 @@
                   type="button"
                   @click.prevent="removeImage(image)"
                   :disabled="actionLoading[image.id]"
-                  title="Remove image"
+                  :title="$t('removeImage')"
                 >
                   <i class="fas fa-trash"></i>
                 </button>
@@ -74,7 +74,7 @@
             </td>
           </tr>
           
-          <!-- Detay satırı -->
+          <!-- Detail row -->
           <tr v-if="openDetails[image.id]" class="detail-row">
             <td colspan="5" class="detail-cell">
               <ImageDetails
@@ -93,22 +93,35 @@
     <div v-if="!loading && (!images || images.length === 0)" class="pf-v5-c-empty-state">
       <div class="pf-v5-c-empty-state__content">
         <i class="fas fa-layer-group pf-v5-c-empty-state__icon" aria-hidden="true"></i>
-        <h2 class="pf-v5-c-title pf-m-lg">Hiç image bulunamadı</h2>
+        <h2 class="pf-v5-c-title pf-m-lg">{{ $t('noImagesFound') }}</h2>
         <div class="pf-v5-c-empty-state__body">
-          Docker image'larını görüntülemek için önce bazı image'lar pull edin veya build edin.
+          {{ $t('createImagesMessage') }}
         </div>
       </div>
     </div>
+
+    <!-- Run Image Modal -->
+    <RunImageModal
+      :visible="runModalVisible"
+      :image="selectedImage"
+      :cockpit-service="cockpitService"
+      :available-containers="availableContainers"
+      @close="closeRunModal"
+      @success="handleRunSuccess"
+      @error="handleRunError"
+    />
   </div>
 </template>
 
 <script>
 import ImageDetails from '@/components/ImageDetails.vue'
+import RunImageModal from '@/components/RunImageModal.vue'
 
 export default {
   name: 'ImageTable',
   components: {
-    ImageDetails
+    ImageDetails,
+    RunImageModal
   },
   props: {
     images: {
@@ -130,18 +143,21 @@ export default {
     return {
       openDetails: {},
       actionLoading: {},
-      savedScrollY: 0
+      savedScrollY: 0,
+      runModalVisible: false,
+      selectedImage: null,
+      availableContainers: []
     }
   },
   watch: {
     images: {
       handler(newImages, oldImages) {
-        // Image listesi değiştiğinde sadece yokolan image'ların actionLoading'ini temizle
+        // When image list changes, clean up actionLoading for missing images only
         if (oldImages && newImages) {
           const newIds = newImages.map(i => i.id)
           const cleanedActionLoading = {}
           
-          // Sadece hala var olan image'ların loading state'ini koru
+          // Keep loading state only for images that still exist
           Object.keys(this.actionLoading).forEach(imageId => {
             if (newIds.includes(imageId)) {
               cleanedActionLoading[imageId] = this.actionLoading[imageId]
@@ -150,12 +166,12 @@ export default {
           
           this.actionLoading = cleanedActionLoading
           
-          // Eğer image detayları açıksa ve image hala varsa, açık tut
+          // If image details are open and image still exists, keep them open
           const openDetailsKeys = Object.keys(this.openDetails).filter(key => this.openDetails[key])
           const newOpenDetails = {}
           
           openDetailsKeys.forEach(imageId => {
-            // Image hala listede varsa, detayları açık tut
+            // Keep details open if image still exists in list
             if (newImages.some(image => image.id === imageId)) {
               newOpenDetails[imageId] = true
             }
@@ -169,34 +185,34 @@ export default {
   },
   methods: {
     toggleDetails(imageId) {
-      // Scroll position'ı kaydet
+      // Save scroll position
       this.savedScrollY = window.scrollY
       
-      // Vue 3 reactivity için spread operator kullan
+      // Use spread operator for Vue 3 reactivity
       if (this.openDetails[imageId]) {
         this.openDetails = { ...this.openDetails, [imageId]: false }
       } else {
-        // Önce tüm detayları kapat (tek seferde bir detay açık olsun)
+        // Close all details first (only one detail open at a time)
         this.openDetails = { [imageId]: true }
       }
       
-      // Her durumda scroll position'ı koru
+      // Always preserve scroll position
       this.preserveScroll()
     },
 
     preserveScroll() {
-      // Birden fazla güvenlik katmanı
+      // Multiple safety layers
       this.$nextTick(() => {
         window.scrollTo({ top: this.savedScrollY, behavior: 'instant' })
         
-        // Çift güvence - 50ms sonra bir daha kontrol et
+        // Double check - verify again after 50ms
         setTimeout(() => {
           if (window.scrollY !== this.savedScrollY) {
             window.scrollTo({ top: this.savedScrollY, behavior: 'instant' })
           }
         }, 50)
         
-        // Üçüncü güvence - 100ms sonra son kontrol
+        // Triple check - final verification after 100ms
         setTimeout(() => {
           if (window.scrollY !== this.savedScrollY) {
             window.scrollTo({ top: this.savedScrollY, behavior: 'instant' })
@@ -206,19 +222,52 @@ export default {
     },
 
     async runImage(image) {
-      // TODO: Run image modal'ı açılacak
-      this.$emit('success', `${image.name} image'ı için run modal açılacak (yakında)`)
+      try {
+        // Load available containers
+        await this.loadAvailableContainers()
+        
+        // Open modal
+        this.selectedImage = image
+        this.runModalVisible = true
+      } catch (error) {
+        this.showError(this.$t('containerListLoadError') + ': ' + error.message)
+      }
+    },
+
+    async loadAvailableContainers() {
+      try {
+        this.availableContainers = await this.cockpitService.getRunningContainers()
+      } catch (error) {
+        this.availableContainers = []
+      }
+    },
+
+    closeRunModal() {
+      this.runModalVisible = false
+      this.selectedImage = null
+    },
+
+    handleRunSuccess(message) {
+      this.$emit('success', message)
+      this.closeRunModal()
+      // Update container list
+      this.$emit('image-updated')
+    },
+
+    handleRunError(message) {
+      this.$emit('error', message)
     },
 
     async removeImage(image) {
-      if (confirm(`${image.name} image'ını silmek istediğinizden emin misiniz?`)) {
+      const confirmMessage = `${image.name} ${this.$t('confirmImageRemove')}`
+      if (confirm(confirmMessage)) {
         this.savedScrollY = window.scrollY
         this.actionLoading = { ...this.actionLoading, [image.id]: true }
         try {
           await this.cockpitService.removeImage(image.id)
           this.$emit('image-updated')
         } catch (error) {
-          this.showError('Remove hatası: ' + error.message)
+          this.showError(this.$t('removeError') + ': ' + error.message)
         } finally {
           this.actionLoading = { ...this.actionLoading, [image.id]: false }
           this.preserveScroll()
@@ -231,7 +280,7 @@ export default {
     },
 
     showError(message) {
-      // Parent component'e error gönder
+      // Send error to parent component
       this.$emit('error', message)
     }
   }

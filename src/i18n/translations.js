@@ -132,7 +132,48 @@ export const translations = {
     cockpitEnvironmentNotFound: 'Cockpit.js environment not found...',
     applicationStartError: 'Application could not be started',
     containersLoadError: 'Error occurred while loading containers',
-    containerOperationSuccess: 'Container operation completed successfully'
+    containerOperationSuccess: 'Container operation completed successfully',
+
+    // Image Details için yeni çeviri anahtarları
+    imageDetails: 'Image Details',
+    imageId: 'Image ID',
+    tags: 'Tags',
+    entrypoint: 'Entrypoint',
+    author: 'Author',
+    architecture: 'Architecture',
+    os: 'OS',
+    exposedPorts: 'Exposed Ports',
+    usedByContainers: 'Used by Containers',
+    noContainersUsingImage: 'No containers found...',
+    imageDetailsLoadError: 'Could not load image details',
+
+    // Image Table için yeni çeviri anahtarları
+    imagesLoading: 'Loading images...',
+    noImagesFound: 'No images found',
+    createImagesMessage: 'Pull or build some images...',
+    runImage: 'Run image',
+    run: 'Run',
+    confirmImageRemove: 'Are you sure you want to remove image',
+    containerListLoadError: 'Could not load container list',
+
+    // Run Image Modal için kapsamlı çeviriler
+    runImageModal: 'Run Image',
+    containerName: 'Container Name',
+    memoryLimitOption: 'Memory limit',
+    cpuSharesOption: 'CPU shares',
+    withTerminal: 'With terminal',
+    links: 'Links',
+    linkToAnotherContainer: 'Link to another container',
+    selectContainer: 'select container',
+    exposeContainerPorts: 'Expose container ports',
+    mountContainerVolumes: 'Mount container volumes',
+    setContainerEnvironmentVariables: 'Set container environment variables',
+
+    // ImageManager için yeni çeviri anahtarları
+    imagesLoadError: 'Error occurred while loading images',
+    imageOperationSuccess: 'Image operation completed successfully',
+    cockpitEnvironmentNotFound: 'Cockpit.js environment not found. Try refreshing the page.',
+
   },
   
 tr: {
@@ -267,8 +308,49 @@ tr: {
   cockpitEnvironmentNotFound: 'Cockpit.js ortamı bulunamadı...',
   applicationStartError: 'Uygulama başlatılamadı',
   containersLoadError: 'Konteynerler yüklenirken hata oluştu',
-  containerOperationSuccess: 'Konteyner işlemi başarıyla tamamlandı'
+  containerOperationSuccess: 'Konteyner işlemi başarıyla tamamlandı',
 
+  // Image Details için yeni çeviri anahtarları
+  imageDetails: 'İmaj Detayları',
+  imageId: 'İmaj ID',
+  tags: 'Etiketler',
+  entrypoint: 'Giriş Noktası',
+  author: 'Yazar',
+  architecture: 'Mimari',
+  os: 'İşletim Sistemi',
+  exposedPorts: 'Açık Portlar',
+  usedByContainers: 'Kullanan Konteynerler',
+  noContainersUsingImage: 'Bu imajı kullanan konteyner bulunamadı',
+  imageDetailsLoadError: 'İmaj detayları yüklenemedi',
+
+
+  // Image Table için yeni çeviri anahtarları
+  imagesLoading: 'İmajlar yükleniyor...',
+  noImagesFound: 'Hiç imaj bulunamadı',
+  createImagesMessage: 'Docker imajlarını görüntülemek için...',
+  runImage: 'İmajı çalıştır',
+  run: 'Çalıştır',
+  confirmImageRemove: 'imajını silmek istediğinizden emin misiniz?',
+  containerListLoadError: 'Konteyner listesi yüklenemedi',
+
+
+  // Run Image Modal için kapsamlı çeviriler
+  runImageModal: 'İmaj Çalıştır',
+  containerName: 'Konteyner Adı',
+  memoryLimitOption: 'Bellek limiti',
+  cpuSharesOption: 'CPU payları',
+  withTerminal: 'Terminal ile',
+  links: 'Bağlantılar',
+  linkToAnotherContainer: 'Başka bir konteynere bağla',
+  selectContainer: 'konteyner seç',
+  exposeContainerPorts: 'Konteyner portlarını aç',
+  mountContainerVolumes: 'Konteyner birimlerini bağla',
+  setContainerEnvironmentVariables: 'Konteyner ortam değişkenlerini ayarla',
+
+  // ImageManager için yeni çeviri anahtarları
+  imagesLoadError: 'İmajlar yüklenirken hata oluştu',
+  imageOperationSuccess: 'İmaj işlemi başarıyla tamamlandı',
+  cockpitEnvironmentNotFound: 'Cockpit.js ortamı bulunamadı. Sayfayı yenilemeyi deneyin.',
 }
 
 }

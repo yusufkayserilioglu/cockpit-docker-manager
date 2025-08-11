@@ -1,11 +1,11 @@
 <template>
-    <!-- Alert for errors -->
+    <!-- Alert for errors - Floating top right -->
     <div v-if="error" class="alert-toast pf-v5-c-alert pf-m-danger">
       <div class="pf-v5-c-alert__icon">
         <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
       </div>
       <p class="pf-v5-c-alert__title">
-        <strong>Hata!</strong>
+        <strong>{{ $t('error') }}</strong>
       </p>
       <div class="pf-v5-c-alert__description">
         {{ error }}
@@ -17,13 +17,13 @@
       </div>
     </div>
 
-    <!-- Success Alert -->
+    <!-- Success Alert - Floating top right -->
     <div v-if="successMessage" class="alert-toast pf-v5-c-alert pf-m-success">
       <div class="pf-v5-c-alert__icon">
         <i class="fas fa-check-circle" aria-hidden="true"></i>
       </div>
       <p class="pf-v5-c-alert__title">
-        <strong>Başarılı!</strong>
+        <strong>{{ $t('success') }}</strong>
       </p>
       <div class="pf-v5-c-alert__description">
         {{ successMessage }}
@@ -41,7 +41,7 @@
         <div class="pf-v5-c-card__title">
           <h2 class="pf-v5-c-title pf-m-xl">
             <i class="fas fa-layer-group pf-v5-u-mr-sm"></i>
-            Images
+            {{ $t('images') }}
             <span class="pf-v5-c-badge pf-m-read pf-v5-u-ml-sm">
               {{ images?.length || 0 }}
             </span>
@@ -62,9 +62,9 @@
           <div v-else-if="!cockpitService" class="pf-v5-c-empty-state pf-v5-u-p-lg">
             <div class="pf-v5-c-empty-state__content">
               <i class="fas fa-exclamation-triangle pf-v5-c-empty-state__icon"></i>
-              <h2 class="pf-v5-c-title pf-m-lg">CockpitService başlatılamadı</h2>
+              <h2 class="pf-v5-c-title pf-m-lg">{{ $t('cockpitServiceNotStarted') }}</h2>
               <div class="pf-v5-c-empty-state__body">
-                Cockpit.js ortamı bulunamadı. Sayfayı yenilemeyi deneyin.
+                {{ $t('cockpitEnvironmentNotFound') }}
               </div>
             </div>
           </div>
@@ -97,14 +97,13 @@ export default {
       this.cockpitService = new CockpitService()      
       await this.loadImages()
     } catch (error) {
-      this.error = `Uygulama başlatılamadı: ${error.message}`
-      console.error('Initialization error:', error)
+      this.error = `${this.$t('applicationStartError')}: ${error.message}`
     }
   },
   methods: {
     async loadImages(silent = false) {
       if (!this.cockpitService) {
-        this.error = 'CockpitService başlatılamadı'
+        this.error = this.$t('cockpitServiceNotStarted')
         return
       }
 
@@ -117,30 +116,29 @@ export default {
         const imageList = await this.cockpitService.getImages()
         const newImages = Array.isArray(imageList) ? imageList : []
         
-        // Image listesini güncelle
+        // Update image list
         this.images = newImages
         
       } catch (error) {
-        this.error = `Image'lar yüklenirken hata oluştu: ${error.message}`
+        this.error = `${this.$t('imagesLoadError')}: ${error.message}`
         this.images = []
-        console.error('Load images error:', error)
       } finally {
         this.loading = false
       }
     },
 
     async refreshImages() {
-      // Global refresh için public metod
+      // Public method for global refresh
       await this.loadImages(false)
     },
 
     async handleImageUpdate() {
-      // Image table'dan gelen güncellemeler için (sessiz güncelleme)
-      this.successMessage = 'Image işlemi başarıyla tamamlandı'
+      // For updates coming from image table (silent update)
+      this.successMessage = this.$t('imageOperationSuccess')
       await this.loadImages(true) // silent = true
       this.clearSuccessAfterDelay()
       
-      // Parent'a bildir
+      // Notify parent
       this.$emit('updated')
     },
 
@@ -169,6 +167,7 @@ export default {
   }
 }
 </script>
+
 
 <style scoped>
 .pf-v5-c-page__main-section {
