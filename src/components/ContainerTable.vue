@@ -142,6 +142,15 @@ export default {
   components: {
     ContainerDetails
   },
+  inject: {
+    // App.vue'dan gelen Cockpit dil bilgisini al
+    getCockpitLanguage: {
+      default: () => () => 'en'
+    },
+    getCockpitTheme: {
+      default: () => () => 'light'
+    }
+  },
   props: {
     containers: {
       type: Array,
@@ -198,6 +207,11 @@ export default {
       },
       immediate: true
     }
+  },
+  mounted() {
+    // App.vue'dan gelen Cockpit bilgilerini kullanabilirsin
+    console.log('Cockpit Language:', this.getCockpitLanguage());
+    console.log('Cockpit Theme:', this.getCockpitTheme());
   },
   methods: {
     toggleDetails(containerId) {
@@ -316,6 +330,197 @@ export default {
 }
 </script>
 
+<style>
+/* Dark Theme Table CSS - Container Table için */
+
+/* Dark Theme Table */
+.pf-theme-dark .pf-v5-c-table {
+  background-color: var(--app-surface-color, #2d2d2d);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-table__th {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--app-text-color, #f0f0f0);
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .pf-v5-c-table__td {
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-color, #f0f0f0);
+  background-color: transparent;
+}
+
+.pf-theme-dark .pf-v5-c-table tbody tr {
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+  background-color: transparent;
+}
+
+.pf-theme-dark .pf-v5-c-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Dark Theme Detail Row */
+.pf-theme-dark .detail-row {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+.pf-theme-dark .detail-cell {
+  border-bottom-color: #0ea5e9;
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+/* Dark Theme Labels - Container States */
+.pf-theme-dark .pf-v5-c-label.pf-m-green {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+.pf-theme-dark .pf-v5-c-label.pf-m-red {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.pf-theme-dark .pf-v5-c-label.pf-m-orange {
+  background-color: rgba(249, 115, 22, 0.2);
+  color: #fb923c;
+}
+
+.pf-theme-dark .pf-v5-c-label.pf-m-grey {
+  background-color: rgba(156, 163, 175, 0.2);
+  color: #d1d5db;
+}
+
+/* Dark Theme Buttons */
+.pf-theme-dark .pf-v5-c-button.pf-m-plain {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-plain:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-primary {
+  background-color: #0ea5e9;
+  border-color: #0ea5e9;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-primary:hover {
+  background-color: #0284c7;
+  border-color: #0284c7;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-primary:disabled {
+  background-color: rgba(14, 165, 233, 0.5);
+  border-color: rgba(14, 165, 233, 0.5);
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-warning {
+  background-color: #f59e0b;
+  border-color: #f59e0b;
+  color: #000;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-warning:hover {
+  background-color: #d97706;
+  border-color: #d97706;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-secondary {
+  background-color: #64748b;
+  border-color: #64748b;
+  color: white;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-secondary:hover {
+  background-color: #475569;
+  border-color: #475569;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-danger {
+  background-color: #ef4444;
+  border-color: #ef4444;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-danger:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}
+
+/* Dark Theme Button Icons */
+.pf-theme-dark .fa-play {
+  color: white;
+}
+
+.pf-theme-dark .fa-stop {
+  color: #000;
+}
+
+.pf-theme-dark .fa-redo {
+  color: white;
+}
+
+.pf-theme-dark .fa-trash {
+  color: white;
+}
+
+.pf-theme-dark .fa-angle-down {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-table__toggle-icon {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Container Names */
+.pf-theme-dark .pf-v5-c-table__td strong {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Command Text */
+.pf-theme-dark .command-column span {
+  color: var(--app-text-secondary, #b0b0b0);
+  font-family: 'Courier New', monospace;
+}
+
+/* Dark Theme Empty State */
+.pf-theme-dark .pf-v5-c-empty-state {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-empty-state__icon {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .pf-v5-c-empty-state__body {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .fa-cube {
+  color: #06b6d4;
+}
+
+.pf-theme-dark .pf-v5-c-spinner {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-spinner__clipper {
+  border-color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .pf-v5-c-button:focus {
+  outline-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.5);
+}
+
+.pf-theme-dark .pf-v5-c-table-wrapper {
+  background-color: var(--app-surface-color, #2d2d2d);
+  border-radius: 8px;
+  border: 1px solid var(--app-border-color, #4a4a4a);
+}
+</style>
+
 <style scoped>
   .command-column {
   width: 40%;
@@ -349,6 +554,13 @@ body {
 
 .pf-v5-c-table tbody tr {
   border-bottom: 2px solid #dee2e6;
+  background-color: white;
+}
+
+/* Dark theme override */
+.pf-theme-dark .pf-v5-c-table tbody tr {
+  background-color: transparent !important;
+  border-bottom-color: var(--app-border-color, #4a4a4a);
 }
 
 .pf-v5-c-table__td {
@@ -388,9 +600,21 @@ body {
   background-color: #f8f9fa;
 }
 
+/* Dark theme override for detail row */
+.pf-theme-dark .detail-row {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
 .detail-cell {
   padding: 1.5rem;
   border-bottom: 3px solid #007bff;
+  background-color: #f8f9fa;
+}
+
+/* Dark theme override for detail cell */
+.pf-theme-dark .detail-cell {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+  border-bottom-color: #0ea5e9;
 }
 
 .action-buttons {
@@ -410,6 +634,106 @@ body {
   outline-offset: 2px;
 }
 
+/* Label improvements */
+.pf-v5-c-label {
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.pf-v5-c-label.pf-m-green {
+  background-color: #d4edda;
+  color: #155724;
+  border-color: #c3e6cb;
+}
+
+.pf-v5-c-label.pf-m-red {
+  background-color: #f8d7da;
+  color: #721c24;
+  border-color: #f5c6cb;
+}
+
+.pf-v5-c-label.pf-m-orange {
+  background-color: #fff3cd;
+  color: #856404;
+  border-color: #ffeaa7;
+}
+
+.pf-v5-c-label.pf-m-grey {
+  background-color: #e2e3e5;
+  color: #383d41;
+  border-color: #d6d8db;
+}
+
+/* Command column styling */
+.command-column span {
+  color: #6c757d;
+  font-family: 'Courier New', monospace;
+  font-size: 0.875rem;
+}
+
+/* Action button improvements */
+.action-buttons .pf-v5-c-button.pf-m-small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 4px;
+}
+
+.action-buttons .pf-v5-c-button i {
+  font-size: 0.75rem;
+}
+
+/* Button hover effects */
+.pf-v5-c-button.pf-m-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 102, 204, 0.3);
+}
+
+.pf-v5-c-button.pf-m-warning:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+}
+
+.pf-v5-c-button.pf-m-secondary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(108, 117, 125, 0.3);
+}
+
+.pf-v5-c-button.pf-m-danger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+}
+
+.pf-v5-c-button:disabled {
+  transform: none !important;
+  box-shadow: none !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Toggle icon hover effect */
+.pf-v5-c-button.pf-m-plain:hover .pf-v5-c-table__toggle-icon {
+  color: #0066cc;
+}
+
+/* Empty state improvements */
+.pf-v5-c-empty-state__icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.pf-v5-c-empty-state__content {
+  text-align: center;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* Table responsive */
 @media (max-width: 768px) {
   .action-buttons {
     flex-direction: column;
@@ -419,5 +743,37 @@ body {
   .command-column {
     width: 30%;
   }
+  
+  .pf-v5-c-table__th,
+  .pf-v5-c-table__td {
+    padding: 0.25rem;
+    font-size: 0.875rem;
+  }
+  
+  .action-buttons .pf-v5-c-button.pf-m-small {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  
+  .action-buttons .pf-v5-c-button i {
+    font-size: 0.625rem;
+  }
+}
+
+/* Loading state overlay */
+.pf-v5-c-table-wrapper {
+  position: relative;
+}
+
+.pf-v5-c-table-wrapper.loading::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  z-index: 10;
+  pointer-events: none;
 }
 </style>

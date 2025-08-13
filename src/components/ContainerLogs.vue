@@ -411,6 +411,141 @@ export default {
 }
 </script>
 
+<style>
+/* Dark Theme Log Viewer - Container Logs için */
+
+/* Dark Theme Container ve Headers */
+.pf-theme-dark .log-viewer-container {
+  background: var(--app-surface-color, #2d2d2d);
+  border-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .log-header {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .log-title h3 {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .log-stats {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .log-count,
+.pf-theme-dark .log-size {
+  background: rgb(13, 19, 10);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Controls */
+.pf-theme-dark .control-btn {
+  background: var(--app-surface-color, #2d2d2d);
+  border-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .control-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #666;
+}
+
+.pf-theme-dark .control-btn.active {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  color: white;
+}
+
+.pf-theme-dark .control-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #f87171;
+}
+
+/* Dark Theme Status Bar */
+.pf-theme-dark .status-bar {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .status-dot {
+  background: #10b981;
+}
+
+/* Dark Theme Log Content - Terminal style */
+.pf-theme-dark .log-content {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.pf-theme-dark .log-content::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+.pf-theme-dark .log-content::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+.pf-theme-dark .log-content::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.pf-theme-dark .loading-state {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .spinner {
+  border-color: #475569;
+  border-top-color: #0ea5e9;
+}
+
+.pf-theme-dark .log-line {
+  border-bottom-color: #1e293b;
+}
+
+.pf-theme-dark .log-line:hover {
+  background: #1e293b;
+}
+
+.pf-theme-dark .line-number {
+  color: #64748b;
+}
+
+.pf-theme-dark .log-content-text::selection {
+  background: #0ea5e9;
+  color: white;
+}
+
+/* Dark Theme Context Menu */
+.pf-theme-dark .context-menu {
+  background: var(--app-surface-color, #2d2d2d);
+  border-color: var(--app-border-color, #4a4a4a);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .context-menu-item {
+  color: var(--app-text-color, #f0f0f0);
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .context-menu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Light theme container wrapper */
+.log-viewer-container {
+  transition: all 0.2s ease-in-out;
+}
+
+.pf-theme-dark .log-viewer-container {
+  box-shadow: var(--app-shadow, 0 4px 12px rgba(0, 0, 0, 0.3));
+}
+</style>
+
 <style scoped>
 .log-viewer-container {
   display: flex;
@@ -454,7 +589,7 @@ export default {
 
 .log-count, .log-size {
   padding: 2px 8px;
-  background: #e2e8f0;
+  background: #16253a;
   border-radius: 12px;
 }
 
@@ -637,5 +772,34 @@ export default {
 .context-menu-item:hover {
   background: #f7fafc;
   color: #2d3748;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .log-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .log-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .status-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  .log-controls {
+    flex-wrap: wrap;
+  }
+  
+  .control-btn {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
 }
 </style>

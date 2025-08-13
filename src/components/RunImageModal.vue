@@ -623,6 +623,203 @@ export default {
 }
 </script>
 
+<style>
+/* RunImageModal.vue için Dark Theme CSS */
+
+/* Dark Theme Modal */
+.pf-theme-dark .pf-v5-c-backdrop {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+.pf-theme-dark .pf-v5-c-modal-box {
+  background-color: var(--app-surface-color, #2d2d2d);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Modal Header */
+.pf-theme-dark .pf-v5-c-modal-box__header {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .pf-v5-c-modal-box__title {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Modal Footer */
+.pf-theme-dark .pf-v5-c-modal-box__footer {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-top-color: var(--app-border-color, #4a4a4a);
+}
+
+/* Dark Theme Form Labels */
+.pf-theme-dark .pf-v5-c-form__label-text {
+  color: var(--app-text-color, #f0f0f0);
+  font-weight: 600;
+}
+
+/* Dark Theme Form Controls */
+.pf-theme-dark .pf-v5-c-form-control {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-form-control:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 0.125rem rgba(96, 165, 250, 0.25);
+}
+
+.pf-theme-dark .pf-v5-c-form-control:read-only {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .pf-v5-c-form-control option {
+  background-color: var(--app-surface-color, #2d2d2d);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Checkboxes */
+.pf-theme-dark .pf-v5-c-check__input {
+  accent-color: #0ea5e9;
+}
+
+.pf-theme-dark .pf-v5-c-check__label {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Sliders */
+.pf-theme-dark .pf-v5-c-slider__slider {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.pf-theme-dark .pf-v5-c-slider__slider::-webkit-slider-thumb {
+  background: #0ea5e9;
+  border-color: var(--app-surface-color, #2d2d2d);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .pf-v5-c-slider__slider::-moz-range-thumb {
+  background: #0ea5e9;
+  border-color: var(--app-surface-color, #2d2d2d);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .slider-value {
+  color: var(--app-text-color, #f0f0f0);
+  font-weight: 600;
+}
+
+/* Dark Theme Slider Container */
+.pf-theme-dark .slider-container.disabled {
+  opacity: 0.4;
+}
+
+/* Dark Theme Dynamic Rows */
+.pf-theme-dark .dynamic-rows {
+  border-color: var(--app-border-color, #4a4a4a);
+  background-color: var(--app-surface-color, #2d2d2d);
+}
+
+.pf-theme-dark .dynamic-row {
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+  background-color: var(--app-surface-color, #2d2d2d);
+}
+
+.pf-theme-dark .dynamic-row:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.pf-theme-dark .dynamic-row:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Dark Theme Field Labels */
+.pf-theme-dark .field-label {
+  color: var(--app-text-color, #f0f0f0);
+  font-weight: 500;
+}
+
+/* Dark Theme Action Buttons */
+.pf-theme-dark .action-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .action-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: #60a5fa;
+  color: #60a5fa;
+}
+
+.pf-theme-dark .action-btn:disabled {
+  opacity: 0.3;
+}
+
+/* Dark Theme Modal Buttons */
+.pf-theme-dark .pf-v5-c-button.pf-m-primary {
+  background-color: #0ea5e9;
+  border-color: #0ea5e9;
+  color: white;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-primary:hover:not(:disabled) {
+  background-color: #0284c7;
+  border-color: #0284c7;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-primary:disabled {
+  background-color: rgba(14, 165, 233, 0.5);
+  border-color: rgba(14, 165, 233, 0.5);
+  opacity: 0.6;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-link {
+  background-color: transparent;
+  color: #60a5fa;
+  border-color: transparent;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-link:hover:not(:disabled) {
+  color: #93c5fd;
+  background-color: rgba(96, 165, 250, 0.1);
+}
+
+/* Dark Theme Close Button */
+.pf-theme-dark .close-btn {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .close-btn:hover {
+  color: var(--app-text-color, #f0f0f0);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Dark Theme Form Groups */
+.pf-theme-dark .pf-v5-c-form__group {
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+/* Dark Theme Icons */
+.pf-theme-dark .fa-play,
+.pf-theme-dark .fa-times,
+.pf-theme-dark .fa-plus,
+.pf-theme-dark .fa-spinner {
+  color: inherit;
+}
+
+/* Dark Theme Select Focus */
+.pf-theme-dark .protocol-select:focus,
+.pf-theme-dark .mode-select:focus,
+.pf-theme-dark .restart-select:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 0.125rem rgba(96, 165, 250, 0.25);
+}
+</style>
+
 <style scoped>
 .pf-v5-c-backdrop {
   position: fixed;

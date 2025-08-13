@@ -168,6 +168,162 @@ export default {
 }
 </script>
 
+<style>
+/* Dark Theme Variables - CSS custom properties are inherited from App.vue */
+
+/* Dark Theme Card Styles */
+.pf-theme-dark .pf-v5-c-card {
+  background-color: var(--app-surface-color, #2d2d2d);
+  border-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-card__title {
+  color: var(--app-text-color, #f0f0f0);
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .pf-v5-c-title {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Badge Styles */
+.pf-theme-dark .pf-v5-c-badge.pf-m-read {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--app-text-color, #f0f0f0);
+  border: 1px solid var(--app-border-color, #4a4a4a);
+}
+
+/* Dark Theme Empty State Styles */
+.pf-theme-dark .pf-v5-c-empty-state {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-empty-state__icon {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .pf-v5-c-empty-state__body {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+/* Dark Theme Alert Styles */
+.pf-theme-dark .pf-v5-c-alert.pf-m-danger {
+  background-color: rgba(198, 48, 48, 0.1);
+  border-color: #c63030;
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+  color: #ff6b6b;
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__title {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-success {
+  background-color: var(--app-success-bg, rgba(92, 184, 92, 0.1));
+  border-color: var(--app-success-color, #5cb85c);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-success .pf-v5-c-alert__icon {
+  color: var(--app-success-color, #5cb85c);
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-success .pf-v5-c-alert__title {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Button Styles */
+.pf-theme-dark .pf-v5-c-button.pf-m-plain {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-plain:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-plain:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+/* Dark Theme Icons */
+.pf-theme-dark .fas {
+  color: inherit;
+}
+
+.pf-theme-dark .fa-cube {
+  color: #73bcf7;
+}
+
+.pf-theme-dark .fa-exclamation-triangle {
+  color: #f0ad4e;
+}
+
+/* Dark Theme Section Background */
+.pf-theme-dark .pf-v5-c-page__main-section {
+  background-color: var(--app-bg-color, #1a1a1a);
+}
+
+/* Dark Theme Table Improvements */
+.pf-theme-dark .pf-v5-c-table {
+  background-color: transparent;
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-table th {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--app-text-color, #f0f0f0);
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .pf-v5-c-table td {
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Dark Theme Loading States */
+.pf-theme-dark .pf-v5-c-spinner {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-spinner__clipper {
+  border-color: var(--app-text-secondary, #b0b0b0);
+}
+
+/* Dark Theme Scrollbar */
+.pf-theme-dark .pf-v5-c-card__body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.pf-theme-dark .pf-v5-c-card__body::-webkit-scrollbar-track {
+  background-color: var(--app-surface-color, #2d2d2d);
+}
+
+.pf-theme-dark .pf-v5-c-card__body::-webkit-scrollbar-thumb {
+  background-color: var(--app-border-color, #4a4a4a);
+  border-radius: 4px;
+}
+
+.pf-theme-dark .pf-v5-c-card__body::-webkit-scrollbar-thumb:hover {
+  background-color: #666;
+}
+
+/* Firefox scrollbar for dark theme */
+.pf-theme-dark .pf-v5-c-card__body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border-color, #4a4a4a) var(--app-surface-color, #2d2d2d);
+}
+</style>
+
 <style scoped>
 .pf-v5-c-page__main-section {
   padding: 1.5rem;
@@ -181,7 +337,7 @@ export default {
   z-index: 9999;
   min-width: 350px;
   max-width: 450px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--app-shadow, 0 4px 12px rgba(0, 0, 0, 0.15));
   animation: slideInFromRight 0.4s ease-out;
 }
 
@@ -238,5 +394,76 @@ export default {
       transform: translateY(0);
     }
   }
+}
+
+/* Light theme hover effects */
+.pf-v5-c-card:hover {
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+/* Dark theme hover effects */
+.pf-theme-dark .pf-v5-c-card:hover {
+  box-shadow: var(--app-shadow, 0 4px 12px rgba(0, 0, 0, 0.3));
+}
+
+/* Badge styling improvements */
+.pf-v5-c-badge.pf-m-read {
+  font-weight: 600;
+  font-size: 0.75rem;
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+/* Icon styling improvements */
+.fa-cube {
+  color: #0066cc;
+}
+
+.pf-theme-dark .fa-cube {
+  color: #73bcf7;
+}
+
+/* Empty state improvements */
+.pf-v5-c-empty-state__icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.pf-v5-c-empty-state__content {
+  text-align: center;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* Card title improvements */
+.pf-v5-c-card__title {
+  border-bottom: 1px solid #e3e3e3;
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  margin-bottom: 0;
+}
+
+.pf-theme-dark .pf-v5-c-card__title {
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+/* Loading state improvements */
+.loading-overlay {
+  position: relative;
+}
+
+.loading-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.8);
+  z-index: 10;
+}
+
+.pf-theme-dark .loading-overlay::after {
+  background-color: rgba(0, 0, 0, 0.6);
 }
 </style>

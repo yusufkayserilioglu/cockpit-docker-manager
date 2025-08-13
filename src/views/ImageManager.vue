@@ -168,6 +168,99 @@ export default {
 }
 </script>
 
+<style>
+/* ImageManager.vue için Dark Theme CSS */
+
+/* Dark Theme Page Section */
+.pf-theme-dark .pf-v5-c-page__main-section {
+  background-color: transparent;
+}
+
+/* Dark Theme Card */
+.pf-theme-dark .pf-v5-c-card {
+  background-color: var(--app-surface-color, #2d2d2d);
+  border-color: var(--app-border-color, #4a4a4a);
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-card__title {
+  color: var(--app-text-color, #f0f0f0);
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .pf-v5-c-title {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Badge */
+.pf-theme-dark .pf-v5-c-badge.pf-m-read {
+  background-color: rgba(14, 165, 233, 0.2);
+  color: #60a5fa;
+  border: 1px solid #0ea5e9;
+}
+
+/* Dark Theme Alert Toasts */
+.pf-theme-dark .alert-toast.pf-v5-c-alert.pf-m-danger {
+  background-color: rgba(220, 38, 38, 0.15);
+  border-color: #dc2626;
+  color: var(--app-text-color, #f0f0f0);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .alert-toast.pf-v5-c-alert.pf-m-success {
+  background-color: rgba(34, 197, 94, 0.15);
+  border-color: #22c55e;
+  color: var(--app-text-color, #f0f0f0);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+  color: #f87171;
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-success .pf-v5-c-alert__icon {
+  color: #4ade80;
+}
+
+.pf-theme-dark .pf-v5-c-alert__title {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-alert__description {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+/* Dark Theme Alert Action Button */
+.pf-theme-dark .pf-v5-c-alert__action .pf-v5-c-button.pf-m-plain {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .pf-v5-c-alert__action .pf-v5-c-button.pf-m-plain:hover {
+  color: var(--app-text-color, #f0f0f0);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Dark Theme Empty State */
+.pf-theme-dark .pf-v5-c-empty-state {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-empty-state__icon {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .pf-v5-c-empty-state__body {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .fa-exclamation-triangle {
+  color: #f59e0b;
+}
+
+.pf-theme-dark .fa-layer-group {
+  color: #06b6d4;
+}
+</style>
 
 <style scoped>
 .pf-v5-c-page__main-section {

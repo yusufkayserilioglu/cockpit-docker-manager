@@ -316,6 +316,183 @@ export default {
 }
 </script>
 
+<style>/* ResourceLimitsEditor.vue için Dark Theme CSS */
+
+/* Dark Theme Headers ve Labels */
+.pf-theme-dark .resource-header h4 {
+  color: var(--app-text-color, #f0f0f0) !important;
+  border-bottom-color: #0ea5e9;
+}
+
+.pf-theme-dark .usage-section h5,
+.pf-theme-dark .limits-section h5 {
+  color: var(--app-text-color, #f0f0f0) !important;
+  border-bottom-color: var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .stat-label,
+.pf-theme-dark .limit-label {
+  color: var(--app-text-color, #f0f0f0) !important;
+}
+
+.pf-theme-dark .stat-value,
+.pf-theme-dark .limit-value {
+  color: var(--app-text-color, #f0f0f0) !important;
+}
+
+.pf-theme-dark .stat-value strong {
+  color: #60a5fa !important;
+}
+
+.pf-theme-dark .no-data {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+/* Dark Theme Progress Bars */
+.pf-theme-dark .usage-bar {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pf-theme-dark .usage-progress {
+  background: linear-gradient(90deg, #10b981, #f59e0b 70%, #ef4444);
+}
+
+.pf-theme-dark .usage-progress.cpu {
+  background: linear-gradient(90deg, #06b6d4, #10b981 50%, #f59e0b 80%, #ef4444);
+}
+
+.pf-theme-dark .usage-text {
+  color: rgb(54, 21, 21) !important;
+}
+
+/* Dark Theme Limit Display Items */
+.pf-theme-dark .limit-display-item {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--app-border-color, #4a4a4a);
+}
+
+.pf-theme-dark .limit-display-item .limit-label {
+  color: var(--app-text-color, #f0f0f0) !important;
+}
+
+.pf-theme-dark .limit-display-item .limit-value {
+  color: #60a5fa !important;
+}
+
+/* Dark Theme Sliders */
+.pf-theme-dark .slider-input {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pf-theme-dark .memory-slider::-webkit-slider-thumb {
+  background: #0ea5e9;
+  border-color: var(--app-surface-color, #2d2d2d);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .memory-slider::-webkit-slider-thumb:hover {
+  background: #0284c7;
+}
+
+.pf-theme-dark .cpu-slider::-webkit-slider-thumb {
+  background: #06b6d4;
+  border-color: var(--app-surface-color, #2d2d2d);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .cpu-slider::-webkit-slider-thumb:hover {
+  background: #0891b2;
+}
+
+.pf-theme-dark .memory-slider::-moz-range-thumb {
+  background: #0ea5e9;
+  border-color: var(--app-surface-color, #2d2d2d);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .cpu-slider::-moz-range-thumb {
+  background: #06b6d4;
+  border-color: var(--app-surface-color, #2d2d2d);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.pf-theme-dark .limit-range {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+/* Dark Theme Edit Mode Header Labels */
+.pf-theme-dark .limit-header .limit-label {
+  color: var(--app-text-color, #f0f0f0) !important;
+}
+
+.pf-theme-dark .limit-header .limit-value {
+  color: #1d5fb1 !important;
+}
+
+/* Dark Theme Buttons */
+.pf-theme-dark .pf-v5-c-button.pf-m-secondary {
+  background-color: #64748b;
+  border-color: #64748b;
+  color: white;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-secondary:hover {
+  background-color: #475569;
+  border-color: #475569;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-primary {
+  background-color: #0ea5e9;
+  border-color: #0ea5e9;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-primary:hover {
+  background-color: #0284c7;
+  border-color: #0284c7;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-primary:disabled {
+  background-color: rgba(14, 165, 233, 0.5);
+  border-color: rgba(14, 165, 233, 0.5);
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-link {
+  color: #60a5fa;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-link:hover {
+  color: #003470;
+  background-color: rgba(96, 165, 250, 0.1);
+}
+
+/* Dark Theme Alert */
+.pf-theme-dark .pf-v5-c-alert.pf-m-info {
+  background-color: rgba(59, 130, 246, 0.1);
+  border-color: #0b2b5e;
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-info .pf-v5-c-alert__icon {
+  color: #052f63;
+}
+
+.pf-theme-dark .pf-v5-c-alert.pf-m-info .pf-v5-c-alert__title {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .change-list li {
+  color: var(--app-text-color, #f0f0f0) !important;
+}
+
+.pf-theme-dark .pf-v5-c-spinner {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .pf-v5-c-spinner__clipper {
+  border-color: var(--app-text-secondary, #b0b0b0);
+}
+</style>
+
 <style scoped>
 .resource-limits-editor {
   margin-bottom: 1.5rem;
@@ -402,7 +579,7 @@ export default {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: white;
+  color: rgb(16, 12, 32);
   font-weight: 600;
   font-size: 0.875rem;
   text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
@@ -478,7 +655,6 @@ export default {
   border-radius: 4px;
   background: #dee2e6;
   outline: none;
-  -webkit-appearance: none;
   margin-bottom: 0.5rem;
   cursor: pointer;
 }
@@ -566,6 +742,50 @@ export default {
   100% { transform: rotate(360deg); }
 }
 
+/* Button improvements */
+.pf-v5-c-button.pf-m-small {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 102, 204, 0.3);
+}
+
+.pf-v5-c-button.pf-m-secondary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(108, 117, 125, 0.3);
+}
+
+.pf-v5-c-button:disabled {
+  transform: none !important;
+  box-shadow: none !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Icon improvements */
+.fa-cog {
+  color: #6c757d;
+}
+
+.fa-save {
+  color: white;
+}
+
+/* Alert improvements */
+.pf-v5-c-alert.pf-m-info {
+  background-color: #5c696b;
+  margin-bottom: 1%;
+}
+
+.pf-v5-c-alert.pf-m-info .pf-v5-c-alert__icon {
+  color: #17a2b8;
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
   .resource-header {
@@ -594,5 +814,53 @@ export default {
     align-items: flex-start;
     gap: 0.25rem;
   }
+  
+  .usage-bar {
+    height: 16px;
+  }
+  
+  .usage-text {
+    font-size: 0.75rem;
+  }
+  
+  .stat-value {
+    font-size: 1rem;
+  }
+  
+  .slider-input {
+    height: 6px;
+  }
+  
+  .memory-slider::-webkit-slider-thumb,
+  .cpu-slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Enhanced visual feedback */
+.limit-control:hover .slider-input {
+  box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
+}
+
+.stat-item:hover .usage-bar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.limit-display-item:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+  transition: all 0.2s ease;
+}
+
+/* Accessibility improvements */
+.slider-input:focus {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+}
+
+.pf-v5-c-button:focus {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
 }
 </style>

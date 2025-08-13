@@ -57,7 +57,7 @@
                   :disabled="actionLoading[image.id]"
                   :title="$t('runImage')"
                 >
-                  <i class="fas fa-play"></i>
+                  <i class="fas fa-play pf-v5-u-mr-sm"></i>
                   {{ $t('run') }}
                 </button>
                 
@@ -287,7 +287,17 @@ export default {
 }
 </script>
 
+<style>
+/* ImageTable.vue için Dark Theme CSS - Sadece Image-specific elemanlar */
+
+/* Dark Theme Image Table Icon */
+.pf-theme-dark .fa-layer-group {
+  color: #06b6d4;
+}
+</style>
+
 <style scoped>
+/* Image Table Column Sizing */
 .size-column {
   width: 120px;
 }
@@ -316,6 +326,13 @@ body {
 
 .pf-v5-c-table tbody tr {
   border-bottom: 2px solid #dee2e6;
+  background-color: white;
+}
+
+/* Dark theme override */
+.pf-theme-dark .pf-v5-c-table tbody tr {
+  background-color: transparent !important;
+  border-bottom-color: var(--app-border-color, #4a4a4a);
 }
 
 .pf-v5-c-table__td {
@@ -355,9 +372,21 @@ body {
   background-color: #f8f9fa;
 }
 
+/* Dark theme override for detail row */
+.pf-theme-dark .detail-row {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
 .detail-cell {
   padding: 1.5rem;
   border-bottom: 3px solid #007bff;
+  background-color: #f8f9fa;
+}
+
+/* Dark theme override for detail cell */
+.pf-theme-dark .detail-cell {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+  border-bottom-color: #0ea5e9;
 }
 
 .action-buttons {
@@ -367,16 +396,99 @@ body {
 }
 
 .action-buttons .pf-v5-c-button {
-  min-width: 2rem;
+  min-width: 5rem;
   padding: 0.25rem 0.5rem;
 }
 
-/* Page jump'ları önle */
+/* Prevent page jumps */
 .pf-v5-c-button:focus {
   outline: 2px solid #0066cc;
   outline-offset: 2px;
 }
 
+/* Label improvements */
+.pf-v5-c-label {
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.pf-v5-c-label.pf-m-green {
+  background-color: #d4edda;
+  color: #155724;
+  border-color: #c3e6cb;
+}
+
+.pf-v5-c-label.pf-m-red {
+  background-color: #f8d7da;
+  color: #721c24;
+  border-color: #f5c6cb;
+}
+
+.pf-v5-c-label.pf-m-orange {
+  background-color: #fff3cd;
+  color: #856404;
+  border-color: #ffeaa7;
+}
+
+.pf-v5-c-label.pf-m-grey {
+  background-color: #e2e3e5;
+  color: #383d41;
+  border-color: #d6d8db;
+}
+
+/* Action button improvements */
+.action-buttons .pf-v5-c-button.pf-m-small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 4px;
+}
+
+.action-buttons .pf-v5-c-button i {
+  font-size: 0.75rem;
+}
+
+/* Button hover effects */
+.pf-v5-c-button.pf-m-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 102, 204, 0.3);
+}
+
+.pf-v5-c-button.pf-m-danger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+}
+
+.pf-v5-c-button:disabled {
+  transform: none !important;
+  box-shadow: none !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Toggle icon hover effect */
+.pf-v5-c-button.pf-m-plain:hover .pf-v5-c-table__toggle-icon {
+  color: #0066cc;
+}
+
+/* Empty state improvements */
+.pf-v5-c-empty-state__icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.pf-v5-c-empty-state__content {
+  text-align: center;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* Table responsive */
 @media (max-width: 768px) {
   .action-buttons {
     flex-direction: column;
@@ -386,5 +498,37 @@ body {
   .size-column {
     width: 100px;
   }
+  
+  .pf-v5-c-table__th,
+  .pf-v5-c-table__td {
+    padding: 0.25rem;
+    font-size: 0.875rem;
+  }
+  
+  .action-buttons .pf-v5-c-button.pf-m-small {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  
+  .action-buttons .pf-v5-c-button i {
+    font-size: 0.625rem;
+  }
+}
+
+/* Loading state overlay */
+.pf-v5-c-table-wrapper {
+  position: relative;
+}
+
+.pf-v5-c-table-wrapper.loading::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  z-index: 10;
+  pointer-events: none;
 }
 </style>

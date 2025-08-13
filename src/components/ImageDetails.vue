@@ -247,6 +247,47 @@ export default {
 }
 </script>
 
+<style>
+/* ImageDetails.vue için Dark Theme CSS - Sadece Image-specific elemanlar */
+
+/* Dark Theme Code Blocks - Image için özel renkler */
+.pf-theme-dark .image-id-full,
+.pf-theme-dark .entrypoint-full,
+.pf-theme-dark .command-full {
+  background-color: rgba(59, 130, 246, 0.2) !important;
+  color: #93c5fd !important;
+  border: 1px solid #3b82f6;
+}
+
+/* Dark Theme Tags - Image için özel */
+.pf-theme-dark .tag-list .pf-v5-c-label.pf-m-blue {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid #3b82f6;
+}
+
+/* Dark Theme Container Items - ImageDetails'te container listesi için */
+.pf-theme-dark .container-item {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--app-border-color, #4a4a4a);
+  color: var(--app-text-color, #f0f0f0) !important;
+}
+
+.pf-theme-dark .container-info strong {
+  color: var(--app-text-color, #f0f0f0) !important;
+}
+
+.pf-theme-dark .container-id {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .container-id code {
+  background-color: rgba(156, 163, 175, 0.2) !important;
+  color: #d1d5db !important;
+  border: 1px solid #6b7280;
+}
+</style>
+
 <style scoped>
 .pf-v5-c-description-list__group {
     margin-bottom: 0.25rem !important;
@@ -329,8 +370,6 @@ export default {
 .port-item,
 .env-item {
     padding: 0.5rem;
-    background: #f8f9fa;
-    border: 1px solid #dee2e6;
     border-radius: 4px;
     margin-bottom: 0.5rem;
 }
