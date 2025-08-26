@@ -224,7 +224,11 @@ export const translations = {
     searchPlaceholder: 'Search Containers and Images...',
     resultsFound: 'results found',
     noresultsFound: 'no results found',
-    noResultsFound: 'No results found'
+    noResultsFound: 'No results found',
+    totalCpuUsage: 'Total CPU Usage',
+    totalMemoryUsage: 'Total Memory Usage',
+    totalNetworkIO: 'Total Network I/O',
+    totalDiskIO: 'Total Disk I/O',
 
   },
   
@@ -454,8 +458,11 @@ tr: {
   searchPlaceholder: 'Konteyner ve İmajları ara...',
   resultsFound: 'sonuç bulundu',
   noresultsFound: 'sonuç bulunamadı',
-  noResultsFound: 'Sonuç bulunamadı'
-
+  noResultsFound: 'Sonuç bulunamadı',
+  totalCpuUsage: 'Toplam CPU Kullanımı',
+  totalMemoryUsage: 'Toplam Bellek Kullanımı',
+  totalNetworkIO: 'Toplam Ağ G/Ç',
+  totalDiskIO: 'Toplam Disk G/Ç',
 
 }
 

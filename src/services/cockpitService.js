@@ -64,10 +64,10 @@ class CockpitService {
   async getContainers() {
     try {
       const output = await this.executeCommand('docker', [
-        'ps', '-a', '--no-trunc', '--format', 
+        'ps', '-a', '--no-trunc', '--format',
         '{{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Command}}\t{{.Status}}\t{{.Ports}}\t{{.CreatedAt}}'
       ])
-      
+
       const containers = this.parseContainers(output)
       return Array.isArray(containers) ? containers : []
     } catch (error) {
@@ -79,10 +79,10 @@ class CockpitService {
   async getImages() {
     try {
       const output = await this.executeCommand('docker', [
-        'images', '--format', 
+        'images', '--format',
         '{{.ID}}\t{{.Repository}}\t{{.Tag}}\t{{.CreatedAt}}\t{{.Size}}'
       ])
-      
+
       return this.parseImages(output)
     } catch (error) {
       throw new Error(`Docker image listesi alınamadı: ${error.message}`)
@@ -93,7 +93,7 @@ class CockpitService {
     try {
       const output = await this.executeCommand('docker', ['inspect', containerId])
       const inspectData = JSON.parse(output)[0]
-      
+
       const networks = inspectData.NetworkSettings?.Networks || {}
       const networkName = Object.keys(networks)[0] || 'bridge'
       const networkInfo = networks[networkName] || {}
@@ -163,13 +163,13 @@ class CockpitService {
     try {
       const output = await this.executeCommand('docker', ['inspect', imageId])
       const inspectData = JSON.parse(output)[0]
-      
+
       // RepoTags'den tag bilgilerini al
       const tags = inspectData.RepoTags || []
-      
+
       // Config bilgilerini al
       const config = inspectData.Config || {}
-      
+
       // Exposed ports'u parse et
       const exposedPorts = []
       if (config.ExposedPorts) {
@@ -177,11 +177,11 @@ class CockpitService {
           exposedPorts.push(port)
         })
       }
-      
+
       // Entrypoint ve Cmd'yi string'e çevir
-      const entrypoint = config.Entrypoint ? 
+      const entrypoint = config.Entrypoint ?
         (Array.isArray(config.Entrypoint) ? config.Entrypoint.join(' ') : config.Entrypoint) : null
-      const command = config.Cmd ? 
+      const command = config.Cmd ?
         (Array.isArray(config.Cmd) ? config.Cmd.join(' ') : config.Cmd) : null
 
       return {
@@ -206,9 +206,9 @@ class CockpitService {
 
   async getContainerStats(containerId) {
     try {
-      const output = await this.executeCommand('docker', ['stats', '--no-stream', '--format', 
+      const output = await this.executeCommand('docker', ['stats', '--no-stream', '--format',
         '{{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}', containerId])
-      
+
       const lines = output.split('\n').filter(line => line.trim())
       if (lines.length === 0) return null
 
@@ -231,31 +231,31 @@ class CockpitService {
   // Helper method for formatting bytes
   formatBytes(bytes) {
     if (!bytes || bytes === 0) return '0 Bytes'
-    
+
     const k = 1024
     const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
     const i = Math.floor(Math.log(bytes) / Math.log(k))
-    
+
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
   async getContainerLogs(containerId, lines = null, since = null) {
     try {
       const args = ['logs']
-      
+
       if (lines && lines > 0) {
         // İlk yükleme için hızlı başlatma - sadece son X satır
         args.push('--tail', lines.toString())
       }
-      
+
       if (since) {
         // Belirli bir zamandan itibaren logları al (timezone safe)
         args.push('--since', since)
       }
-      
+
       // Timestamps ekle
       args.push('--timestamps', containerId)
-      
+
       const output = await this.executeCommand('docker', args)
       return output
     } catch (error) {
@@ -306,21 +306,21 @@ class CockpitService {
   async updateResourceLimits(containerId, memory, cpuShares) {
     try {
       const args = ['update']
-      
+
       if (memory && memory.trim() !== '') {
         args.push('--memory', memory.trim())
       }
-      
+
       if (cpuShares && cpuShares.toString().trim() !== '') {
         args.push('--cpu-shares', cpuShares.toString().trim())
       }
-      
+
       if (args.length === 1) {
         throw new Error('En az bir resource limit belirtilmelidir')
       }
-      
+
       args.push(containerId)
-      
+
       await this.executeCommand('docker', args)
       return true
     } catch (error) {
@@ -356,34 +356,188 @@ class CockpitService {
     }
   }
 
+  async getSystemStats() {
+    try {
+      // Running container'ları al
+      const runningContainers = await this.getRunningContainers()
+
+      // Sistem RAM'ini al
+      const systemMemory = await this.getSystemMemory()
+
+      if (runningContainers.length === 0) {
+        return {
+          totalCpuPercent: 0,
+          totalMemoryUsed: 0,
+          totalMemoryLimit: systemMemory,
+          totalMemoryPercent: 0,
+          totalNetworkRx: 0,
+          totalNetworkTx: 0,
+          totalBlockRead: 0,
+          totalBlockWrite: 0,
+          containerCount: 0
+        }
+      }
+
+      // Sadece basit stats formatını kullan
+      const output = await this.executeCommand('docker', [
+        'stats', '--no-stream', '--format',
+        '{{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}',
+        ...runningContainers.map(c => c.id)
+      ])
+
+      const lines = output.split('\n').filter(line => line.trim())
+
+      let totalCpuPercent = 0
+      let totalMemoryUsed = 0
+      let totalNetworkRx = 0
+      let totalNetworkTx = 0
+      let totalBlockRead = 0
+      let totalBlockWrite = 0
+
+      lines.forEach((line) => {
+        const parts = line.split('\t')
+
+        if (parts.length >= 4) {
+          // CPU
+          const cpuPercent = parseFloat(parts[1]?.replace('%', '') || '0')
+          totalCpuPercent += cpuPercent
+
+          // Memory - sadece kullanılan kısmı al
+          const memUsage = parts[2] || '0B / 0B'
+          const [memUsed] = memUsage.split(' / ')
+          const memUsedBytes = this.parseBytes(memUsed || '0B')
+          totalMemoryUsed += memUsedBytes
+
+          // Network I/O (eğer varsa)
+          if (parts[4]) {
+            const netIO = parts[4] || '0B / 0B'
+            const [netRx, netTx] = netIO.split(' / ')
+            totalNetworkRx += this.parseBytes(netRx || '0B')
+            totalNetworkTx += this.parseBytes(netTx || '0B')
+          }
+
+          // Block I/O (eğer varsa)
+          if (parts[5]) {
+            const blockIO = parts[5] || '0B / 0B'
+            const [blockRead, blockWrite] = blockIO.split(' / ')
+            totalBlockRead += this.parseBytes(blockRead || '0B')
+            totalBlockWrite += this.parseBytes(blockWrite || '0B')
+          }
+        }
+      })
+
+      // Sistem RAM'ine göre yüzdeyi hesapla
+      const totalMemoryPercent = systemMemory > 0 ? (totalMemoryUsed / systemMemory) * 100 : 0
+
+      return {
+        totalCpuPercent: Math.round(totalCpuPercent * 10) / 10,
+        totalMemoryUsed,
+        totalMemoryLimit: systemMemory,
+        totalMemoryPercent: Math.round(totalMemoryPercent * 10) / 10,
+        totalNetworkRx,
+        totalNetworkTx,
+        totalBlockRead,
+        totalBlockWrite,
+        containerCount: lines.length
+      }
+    } catch (error) {
+      console.error('System stats error:', error)
+      return {
+        totalCpuPercent: 0,
+        totalMemoryUsed: 0,
+        totalMemoryLimit: 0,
+        totalMemoryPercent: 0,
+        totalNetworkRx: 0,
+        totalNetworkTx: 0,
+        totalBlockRead: 0,
+        totalBlockWrite: 0,
+        containerCount: 0
+      }
+    }
+  }
+
+  // Sistem toplam RAM'ini al
+  async getSystemMemory() {
+    try {
+      const output = await this.executeCommand('free', ['-b'])
+      const lines = output.split('\n')
+      const memLine = lines.find(line => line.startsWith('Mem:'))
+
+      if (memLine) {
+        const parts = memLine.split(/\s+/)
+        const totalMemory = parseInt(parts[1]) // Total memory in bytes
+        return totalMemory
+      }
+
+      // Fallback: /proc/meminfo'dan oku
+      const memInfoOutput = await this.executeCommand('cat', ['/proc/meminfo'])
+      const memTotalLine = memInfoOutput.split('\n').find(line => line.startsWith('MemTotal:'))
+
+      if (memTotalLine) {
+        const match = memTotalLine.match(/MemTotal:\s*(\d+)\s*kB/)
+        if (match) {
+          return parseInt(match[1]) * 1024 // Convert kB to bytes
+        }
+      }
+
+      return 0
+    } catch (error) {
+      console.error('System memory detection error:', error)
+      return 0
+    }
+  }
+
+  // Bytes parse etmek için helper metod - Geliştirilmiş
+  parseBytes(bytesStr) {
+    if (!bytesStr || bytesStr === '0B' || bytesStr === '--') return 0
+
+    // Docker farklı formatlar kullanabilir: 1.5MB, 1.5MiB, 1500kB, etc.
+    const units = {
+      'B': 1, 'kB': 1000, 'MB': 1000000, 'GB': 1000000000, 'TB': 1000000000000,
+      'KiB': 1024, 'MiB': 1048576, 'GiB': 1073741824, 'TiB': 1099511627776
+    }
+
+    // Regex ile sayı ve birim ayır
+    const match = bytesStr.trim().match(/^([\d.]+)\s*([A-Za-z]+)$/)
+
+    if (match) {
+      const value = parseFloat(match[1])
+      const unit = match[2]
+      const result = value * (units[unit] || 1)
+      return result
+    }
+
+    return 0
+  }
+
   // Container çalıştırma metodu - YENİ
   async runContainer(config) {
     try {
       const args = ['run']
-      
+
       // Detached mode (arka planda çalıştır)
       args.push('-d')
-      
+
       // Container name
       if (config.containerName) {
         args.push('--name', config.containerName)
       }
-      
+
       // Memory limit
       if (config.memoryLimit) {
         args.push('--memory', config.memoryLimit)
       }
-      
+
       // CPU shares
       if (config.cpuShares) {
         args.push('--cpu-shares', config.cpuShares.toString())
       }
-      
+
       // Interactive terminal
       if (config.withTerminal) {
         args.push('-it')
       }
-      
+
       // Links
       if (config.links && config.links.length > 0) {
         config.links.forEach(link => {
@@ -393,7 +547,7 @@ class CockpitService {
           }
         })
       }
-      
+
       // Port mappings
       if (config.ports && config.ports.length > 0) {
         config.ports.forEach(port => {
@@ -403,7 +557,7 @@ class CockpitService {
           }
         })
       }
-      
+
       // Volume mounts
       if (config.volumes && config.volumes.length > 0) {
         config.volumes.forEach(volume => {
@@ -416,7 +570,7 @@ class CockpitService {
           }
         })
       }
-      
+
       // Environment variables
       if (config.envVars && config.envVars.length > 0) {
         config.envVars.forEach(env => {
@@ -425,21 +579,21 @@ class CockpitService {
           }
         })
       }
-      
+
       // Restart policy
       if (config.restartPolicy && config.restartPolicy !== 'no') {
         args.push('--restart', config.restartPolicy)
       }
-      
+
       // Image name
       args.push(config.imageName)
-      
+
       // Command
       if (config.command && config.command.trim()) {
         const commandParts = config.command.split(' ')
         args.push(...commandParts)
       }
-      
+
       // Docker run komutunu çalıştır
       const output = await this.executeCommand('docker', args)
       return output // Container ID döner
@@ -454,9 +608,9 @@ class CockpitService {
       const output = await this.executeCommand('docker', [
         'ps', '--format', '{{.ID}}\t{{.Names}}'
       ])
-      
+
       const lines = output.split('\n').filter(line => line.trim())
-      
+
       return lines.map(line => {
         const parts = line.split('\t')
         return {
@@ -478,12 +632,12 @@ class CockpitService {
       }
 
       const lines = output.split('\n').filter(line => line.trim())
-      
+
       if (lines.length === 0) return []
 
       return lines.map(line => {
         const parts = line.split('\t')
-        
+
         return {
           id: parts[0] || '',
           name: parts[1] || '',
@@ -503,14 +657,14 @@ class CockpitService {
 
   parseImages(output) {
     const lines = output.split('\n').filter(line => line.trim())
-    
+
     if (lines.length === 0) return []
 
     return lines.map(line => {
       const parts = line.split('\t')
       const repository = parts[1] || ''
       const tag = parts[2] || 'latest'
-      
+
       return {
         id: parts[0] || '',
         name: repository === '<none>' ? '<none>:<none>' : `${repository}:${tag}`,

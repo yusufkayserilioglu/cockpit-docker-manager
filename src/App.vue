@@ -51,7 +51,13 @@
         </div>
       </div>
 
-      <div class="pf-v5-c-page__main-section">
+
+      <!-- System Stats -->
+      <div class="pf-v5-c-page__main-section pf-v5-u-pb-0 pf-v5-u-mb-0">
+        <SystemStats />
+      </div>
+
+      <div class="pf-v5-c-page__main-section pf-v5-u-mt-0">
         <ContainerManager 
           ref="containerManager" 
           :hide-refresh-button="true"
@@ -76,13 +82,15 @@
 import ContainerManager from './views/ContainerManager.vue'
 import ImageManager from './views/ImageManager.vue'
 import SearchBar from './components/SearchBar.vue'
+import SystemStats from './components/SystemStats.vue'
 
 export default {
   name: 'App',
   components: {
     ContainerManager,
     ImageManager,
-    SearchBar
+    SearchBar,
+    SystemStats
   },
   // Dil değişikliklerini engelle
   watch: {
@@ -633,9 +641,6 @@ export default {
 </style>
 
 <style scoped>
-.pf-v5-c-page__main-section {
-  padding: 1.5rem;
-}
 
 /* Toast Alert Styles - Floating at top right */
 .alert-toast {
