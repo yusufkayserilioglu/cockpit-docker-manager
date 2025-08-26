@@ -1,5 +1,5 @@
 <template>
-  <div id="app" class="pf-v5-c-page" :class="{ 'pf-theme-dark': isDarkTheme }" :key="templateKey">
+  <div id="app" class="pf-v5-c-page" :class="{ 'pf-theme-dark': isDarkTheme }">
     <main class="pf-v5-c-page__main">
       <section class="pf-v5-c-page__main-section pf-m-light">
         <div class="pf-v5-c-content">
@@ -71,15 +71,16 @@ export default {
     ContainerManager,
     ImageManager
   },
-  // i18n locale değişikliklerini dinle ve template'ı güncelle
+  // Dil değişikliklerini engelle
   watch: {
     '$i18n.locale': {
-      handler(newLocale) {
-        // Locale değiştiğinde template'ı yeniden render et
-        this.$nextTick(() => {
-          this.templateKey = Date.now();
-        });
-        console.log('Template updated for locale:', newLocale);
+      handler(newLocale, oldLocale) {
+        if (oldLocale !== undefined && this.languageInitialized && newLocale !== this.currentCockpitLanguage) {
+          console.warn('Language change blocked:', newLocale, '->', this.currentCockpitLanguage);
+          this.$nextTick(() => {
+            this.$i18n.setLocale(this.currentCockpitLanguage, true);
+          });
+        }
       },
       immediate: false
     }
@@ -89,157 +90,180 @@ export default {
       globalLoading: false,
       lastUpdateTime: new Date(),
       successMessage: null,
-      themeCheckInterval: null,
       isDarkTheme: false,
       currentCockpitTheme: null,
       currentCockpitLanguage: null,
-      // Template'ın reactive güncellenmesi için
-      templateKey: 0
+      languageInitialized: false,
+      themeInitialized: false,
+      // Tema izleme
+      mediaQueryWatcher: null,
+      handleStorageThemeChangeBound: null
     }
   },
-  // Child componentlere fonksiyonları provide et
+  // Child component'lere tema ve dil bilgisini sağla
   provide() {
     return {
-      getCockpitLanguage: () => this.currentCockpitLanguage || this.getCockpitLanguage(),
-      getCockpitTheme: () => this.currentCockpitTheme || this.getCockpitTheme()
+      getCockpitLanguage: () => this.currentCockpitLanguage,
+      getCockpitTheme: () => this.currentCockpitTheme,
+      // Reactive tema değişikliklerini dinleme
+      onThemeChange: (callback) => {
+        this.$watch('currentCockpitTheme', callback, { immediate: true });
+      }
     }
   },
   methods: {
-    // Cockpit'in dil cookie'sini okuma (basit)
+    // Cockpit'in dil ayarlarını al
     getCockpitLanguage() {
-      // Cockpit'in kullandığı cookie isimleri
-      const cookieNames = ['CockpitLang', 'cockpit-lang', 'language', 'locale'];
-      
-      for (const cookieName of cookieNames) {
-        const language = this.getCookie(cookieName);
-        if (language) {
-          console.log(`Found language from cookie ${cookieName}:`, language);
-          return language;
+      try {
+        // Cookie kontrolü
+        const cookieNames = ['CockpitLang', 'cockpit-lang', 'language', 'locale'];
+        for (const cookieName of cookieNames) {
+          const language = this.getCookie(cookieName);
+          if (language && language.length >= 2) {
+            return language;
+          }
         }
-      }
-      
-      // Cookie bulunamazsa tarayıcı dilini kullan
-      const browserLang = this.getBrowserLanguage();
-      console.log('Using browser language:', browserLang);
-      return browserLang;
-    },
-
-    // Cockpit'in tema ayarlarını algılama
-    getCockpitTheme() {
-      // 1. Cockpit'in HTML element'ine bakarak tema algıla
-      const cockpitFrame = parent.document || document;
-      const htmlElement = cockpitFrame.documentElement || cockpitFrame.querySelector('html');
-      const bodyElement = cockpitFrame.body || cockpitFrame.querySelector('body');
-      
-      // pf-theme-dark class'ını kontrol et
-      if (htmlElement && htmlElement.classList.contains('pf-theme-dark')) {
-        return 'dark';
-      }
-      if (bodyElement && bodyElement.classList.contains('pf-theme-dark')) {
-        return 'dark';
-      }
-
-      // 2. localStorage'dan tema bilgisini oku
-      const themeStorage = this.getStorageTheme();
-      if (themeStorage) {
-        return themeStorage;
-      }
-
-      // 3. Cockpit'in muhtemel cookie'lerini kontrol et
-      const themeCookieNames = ['cockpit-theme', 'theme', 'display-mode'];
-      for (const cookieName of themeCookieNames) {
-        const theme = this.getCookie(cookieName);
-        if (theme && (theme === 'dark' || theme === 'light')) {
-          return theme;
-        }
-      }
-
-      // 4. CSS media query ile sistem temasını kontrol et
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
-
-      return 'light'; // Varsayılan
-    },
-
-    // localStorage'dan tema bilgisini oku
-    getStorageTheme() {
-      const storageKeys = ['cockpit-theme', 'theme', 'display-mode', 'colorMode', 'themeMode'];
-      
-      for (const key of storageKeys) {
+        
+        // Parent document kontrolü
         try {
-          const stored = localStorage.getItem(key);
-          if (stored && (stored === 'dark' || stored === 'light' || stored.includes('dark'))) {
-            return stored.includes('dark') ? 'dark' : 'light';
+          const cockpitFrame = parent.document || document;
+          const htmlElement = cockpitFrame.documentElement;
+          const lang = htmlElement.getAttribute('lang');
+          if (lang && lang.length >= 2) {
+            return lang.split('-')[0].toLowerCase();
           }
         } catch (e) {
-          // localStorage erişim hatası
-          console.debug('LocalStorage access denied:', e);
+          // Parent access error - ignore
         }
+        
+        // LocalStorage kontrolü
+        const storedLang = localStorage.getItem('app-language');
+        if (storedLang && storedLang.length >= 2) {
+          return storedLang;
+        }
+        
+        // Browser dili
+        const browserLang = navigator.language || navigator.userLanguage;
+        return browserLang.split('-')[0].toLowerCase();
+        
+      } catch (error) {
+        return 'en'; // Güvenli fallback
+      }
+    },
+
+    // Cockpit'in tema ayarlarını al (shell:style'dan)
+    getCockpitTheme() {
+      try {
+        const shellStyle = localStorage.getItem('shell:style');
+        
+        if (shellStyle) {
+          try {
+            const styleConfig = JSON.parse(shellStyle);
+            
+            if (styleConfig.theme === 'dark' || styleConfig.theme === 'light') {
+              return styleConfig.theme;
+            }
+            
+            if (styleConfig.appearance?.theme === 'dark' || styleConfig.appearance?.theme === 'light') {
+              return styleConfig.appearance.theme;
+            }
+            
+            if (styleConfig.colorScheme === 'dark' || styleConfig.colorScheme === 'light') {
+              return styleConfig.colorScheme;
+            }
+          } catch (e) {
+            console.debug('shell:style JSON parse error:', e);
+          }
+        }
+
+        try {
+          const cockpitFrame = parent.document || document;
+          if (cockpitFrame.documentElement?.classList.contains('pf-theme-dark') || 
+              cockpitFrame.body?.classList.contains('pf-theme-dark')) {
+            return 'dark';
+          }
+        } catch (e) {
+          console.debug('Parent document access error:', e);
+        }
+
+        if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+          return 'dark';
+        }
+
+        return 'light';
+        
+      } catch (error) {
+        console.debug('Theme detection error:', error);
+        return 'light';
+      }
+    },
+
+    // Cookie okuma
+    getCookie(cookieName) {
+      try {
+        const regex = new RegExp(`(^|;)\\s*${cookieName}\\s*=\\s*([^;]+)`);
+        const match = document.cookie.match(regex);
+        if (match?.[2]) {
+          const value = decodeURIComponent(match[2]).trim();
+          if (value && value !== 'undefined' && value !== 'null') {
+            return value.split('-')[0].toLowerCase();
+          }
+        }
+      } catch (e) {
+        // Cookie read error - ignore
       }
       return null;
     },
 
-    getCookie(cookieName) {
-      const regex = new RegExp(`(^|;)\\s*${cookieName}\\s*=\\s*([^;]+)`);
-      const cookieMatch = document.cookie.match(regex);
-      if (cookieMatch) {
-        const cookieValue = decodeURIComponent(cookieMatch[2]);
-        // Dil kodunun sadece ilk kısmını al (örn: "tr-TR" -> "tr")
-        const languagePart = cookieValue.split('-')[0].toLowerCase();
-        return languagePart;
-      } else {
-        return null; // No Cookies
-      }
-    },
+    // Dil başlatma (sadece bir kez)
+    initializeLanguage() {
+      if (this.languageInitialized) return;
 
-    getBrowserLanguage() {
-      // Tarayıcı dilini al
-      const browserLang = navigator.language || navigator.userLanguage;
-      return browserLang.split('-')[0].toLowerCase();
-    },
-
-    // Dil değişikliğini uygula
-    applyLanguageChange(newLang) {
-      // Desteklenen dilleri kontrol et (i18n konfigürasyonunuza göre ayarlayın)
-      const supportedLanguages = ['en', 'tr']; // Desteklediğiniz dilleri buraya ekleyin
+      const cockpitLang = this.getCockpitLanguage();
+      const supportedLanguages = ['en', 'tr', 'de', 'fr', 'es'];
+      const finalLang = supportedLanguages.includes(cockpitLang) ? cockpitLang : 'en';
       
-      // Eğer dil destekleniyorsa
-      if (supportedLanguages.includes(newLang)) {
-        if (this.$i18n && this.$i18n.locale !== newLang) {
-          this.$i18n.locale = newLang;
-          console.log(`Language changed to: ${newLang}`);
-          
-          // Güncel dil bilgisini sakla
-          this.currentCockpitLanguage = newLang;
-          
-          // HTML lang attribute'unu da güncelle
-          document.documentElement.lang = newLang;
-          
-          // Gerekirse localStorage'a da kaydet (yedek için)
-          localStorage.setItem('app-language', newLang);
-        }
-      } else {
-        // Desteklenmeyen dil için varsayılan dili kullan
-        const defaultLang = 'en';
-        if (this.$i18n && this.$i18n.locale !== defaultLang) {
-          this.$i18n.locale = defaultLang;
-          this.currentCockpitLanguage = defaultLang;
-          document.documentElement.lang = defaultLang;
-          localStorage.setItem('app-language', defaultLang);
-        }
+      // Global değişken olarak sakla
+      window.COCKPIT_LANGUAGE = finalLang;
+      
+      // i18n'i başlat ve kilitle
+      if (this.$i18n) {
+        this.$i18n.initializeFromApp(finalLang);
       }
+      
+      this.currentCockpitLanguage = finalLang;
+      document.documentElement.lang = finalLang;
+      
+      try {
+        localStorage.setItem('app-language', finalLang);
+      } catch (e) {
+        // Storage error - ignore
+      }
+      
+      this.languageInitialized = true;
     },
 
-    // Tema değişikliğini uygula
-    applyThemeChange(newTheme) {
-      const isDark = newTheme === 'dark';
+    // Tema başlatma (sadece bir kez)
+    initializeTheme() {
+      if (this.themeInitialized) return;
+
+      const cockpitTheme = this.getCockpitTheme();
+      this.applyTheme(cockpitTheme);
+      this.themeInitialized = true;
       
-      if (this.isDarkTheme !== isDark) {
-        this.isDarkTheme = isDark;
-        this.currentCockpitTheme = newTheme;
+      // Tema izlemeyi başlat
+      this.startThemeWatching();
+    },
+
+    // Temayı uygula
+    applyTheme(theme) {
+      const isDark = theme === 'dark';
+      
+      if (this.isDarkTheme !== isDark || this.currentCockpitTheme !== theme) {
         
-        // Body class'ını da güncelle
+        this.isDarkTheme = isDark;
+        this.currentCockpitTheme = theme;
+        
         if (isDark) {
           document.body.classList.add('pf-theme-dark');
           document.documentElement.setAttribute('data-theme', 'dark');
@@ -247,122 +271,132 @@ export default {
           document.body.classList.remove('pf-theme-dark');
           document.documentElement.setAttribute('data-theme', 'light');
         }
-        
-        console.log(`Theme changed to: ${newTheme}`);
-        
-        // localStorage'a da kaydet (yedek için)
-        localStorage.setItem('app-theme', newTheme);
-      }
-    },
-
-    // Mount öncesinde dil ayarını yap
-    initializeLanguageEarly() {
-      const cockpitLang = this.getCockpitLanguage();
-      console.log('Early language initialization:', cockpitLang);
-      if (cockpitLang) {
-        this.currentCockpitLanguage = cockpitLang;
-        // Sadece i18n locale'i değiştir, template henüz render olmadı
-        if (this.$i18n && this.$i18n.locale !== cockpitLang) {
-          this.$i18n.locale = cockpitLang;
-          console.log(`Early language set to: ${cockpitLang}`);
-          
-          // HTML lang attribute'unu da güncelle
-          document.documentElement.lang = cockpitLang;
-          localStorage.setItem('app-language', cockpitLang);
+                
+        try {
+          localStorage.setItem('app-theme', theme);
+        } catch (e) {
+          // Storage error - ignore
         }
       }
     },
 
-    // Sayfa açılışında dil ayarını uygula (sadece bir kez)
-    initializeLanguage() {
-      const cockpitLang = this.getCockpitLanguage();
-      console.log('Initializing language:', cockpitLang);
-      if (cockpitLang) {
-        this.currentCockpitLanguage = cockpitLang;
-        this.applyLanguageChange(cockpitLang);
-        
-        // İlk açılışta da template'ı yeniden render et
-        this.$nextTick(() => {
-          this.templateKey = Date.now();
-          console.log('Template re-rendered for initial language:', cockpitLang);
-        });
-      }
-    },
-
-    // Sayfa açılışında tema ayarını uygula (sadece bir kez)
-    initializeTheme() {
-      const cockpitTheme = this.getCockpitTheme();
-      console.log('Initializing theme:', cockpitTheme);
-      if (cockpitTheme) {
-        this.currentCockpitTheme = cockpitTheme;
-        this.applyThemeChange(cockpitTheme);
-      }
-    },
-
-    // Sadece tema izlemeyi başlat (dil değil)
-    startWatching() {
-      // Tema ayarını yap (dil zaten created()'da yapıldı)
-      this.initializeTheme();
+    startThemeWatching() {
       
-      // Sadece tema değişikliklerini izle
-      this.themeCheckInterval = setInterval(() => {
-        const currentTheme = this.getCockpitTheme();
-        if (currentTheme && currentTheme !== this.currentCockpitTheme) {
-          this.currentCockpitTheme = currentTheme;
-          this.applyThemeChange(currentTheme);
+      // Storage değişikliklerini dinle (sadece shell:style)
+      this.handleStorageThemeChangeBound = (e) => {
+        if (e.key === 'shell:style' && e.newValue !== e.oldValue) {
+          setTimeout(() => {
+            const newTheme = this.getCockpitTheme();
+            if (newTheme !== this.currentCockpitTheme) {
+              this.applyTheme(newTheme);
+            }
+          }, 100);
         }
-        
-        // Dil değişikliklerini de kontrol et (runtime değişiklikler için)
-        const currentLang = this.getCockpitLanguage();
-        if (currentLang && currentLang !== this.currentCockpitLanguage) {
-          this.currentCockpitLanguage = currentLang;
-          this.applyLanguageChange(currentLang);
-        }
-      }, 2000); // 2 saniyede bir kontrol et
+      };
       
-      // Media query değişikliklerini dinle (sistem tema değişiklikleri için)
+      window.addEventListener('storage', this.handleStorageThemeChangeBound);
+      
+      // Sistem tema değişikliklerini de dinle (fallback)
       if (window.matchMedia) {
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-        mediaQuery.addListener(this.handleMediaQueryChange);
-        // Modern tarayıcılar için
+        this.mediaQueryWatcher = () => {
+          setTimeout(() => {
+            const newTheme = this.getCockpitTheme();
+            if (newTheme !== this.currentCockpitTheme) {
+              this.applyTheme(newTheme);
+            }
+          }, 100);
+        };
+        
         if (mediaQuery.addEventListener) {
-          mediaQuery.addEventListener('change', this.handleMediaQueryChange);
+          mediaQuery.addEventListener('change', this.mediaQueryWatcher);
         }
       }
     },
 
-    // Media query değişikliklerini dinle
-    handleMediaQueryChange() {
-      setTimeout(() => {
-        const currentTheme = this.getCockpitTheme();
-        if (currentTheme && currentTheme !== this.currentCockpitTheme) {
-          this.currentCockpitTheme = currentTheme;
-          this.applyThemeChange(currentTheme);
-        }
-      }, 100); // Kısa bir gecikme ile tema kontrolü yap
+    // Storage tema değişikliklerini yakala
+    handleStorageThemeChange(e) {
+      if (['cockpit-theme', 'theme', 'app-theme', 'display-mode'].includes(e.key)) {
+        setTimeout(() => {
+          const newTheme = this.getCockpitTheme();
+          if (newTheme !== this.currentCockpitTheme) {
+            this.applyTheme(newTheme);
+          }
+        }, 100);
+      }
     },
 
-    // Temizlik işlemleri
-    stopWatching() {
-      if (this.themeCheckInterval) {
-        clearInterval(this.themeCheckInterval);
-        this.themeCheckInterval = null;
+    // Parent document class değişikliklerini dinle
+    startParentThemeWatcher() {
+      try {
+        const cockpitFrame = parent.document || document;
+        const targetElements = [
+          cockpitFrame.documentElement,
+          cockpitFrame.body
+        ].filter(el => el);
+
+        if (window.MutationObserver && targetElements.length > 0) {
+          const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+              if (mutation.type === 'attributes' && 
+                  (mutation.attributeName === 'class' || mutation.attributeName === 'data-theme')) {
+                setTimeout(() => {
+                  const newTheme = this.getCockpitTheme();
+                  if (newTheme !== this.currentCockpitTheme) {
+                    this.applyTheme(newTheme);
+                  }
+                }, 50);
+              }
+            });
+          });
+
+          targetElements.forEach(element => {
+            observer.observe(element, {
+              attributes: true,
+              attributeFilter: ['class', 'data-theme']
+            });
+          });
+
+          // Observer'ı sakla (cleanup için)
+          this.parentThemeObserver = observer;
+        }
+      } catch (e) {
+        // Parent access error - ignore
+        console.debug('Could not watch parent theme changes:', e);
       }
+    },
+
+    // Tema izlemeyi durdur
+    stopThemeWatching() {
       
-      // Media query listener'ını kaldır
-      if (window.matchMedia) {
+      // Storage listener'ı kaldır
+      if (this.handleStorageThemeChangeBound) {
+        window.removeEventListener('storage', this.handleStorageThemeChangeBound);
+        this.handleStorageThemeChangeBound = null;
+      }
+
+      // Media query listener'ı kaldır
+      if (this.mediaQueryWatcher && window.matchMedia) {
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
         if (mediaQuery.removeEventListener) {
-          mediaQuery.removeEventListener('change', this.handleMediaQueryChange);
+          mediaQuery.removeEventListener('change', this.mediaQueryWatcher);
         }
+        this.mediaQueryWatcher = null;
       }
     },
 
+    // Uygulamayı başlat
+    initializeApp() {  
+      this.initializeLanguage();
+      this.initializeTheme();
+      
+    },
+
+    // Global refresh
     async handleRefresh() {
       this.globalLoading = true
       
       try {
-        // Refresh both in parallel
         const promises = []
         
         if (this.$refs.containerManager) {
@@ -375,28 +409,22 @@ export default {
         
         await Promise.all(promises)
         
-        // Update the time
         this.lastUpdateTime = new Date()
-        
-        // Show success message
         this.successMessage = this.$t('refreshSuccess')
         this.clearSuccessAfterDelay()
         
       } catch (error) {
         console.error('Global refresh error:', error)
-        // Component-specific error messages will be displayed
       } finally {
         this.globalLoading = false
       }
     },
 
     handleContainerUpdate() {
-      // Update global time when container is updated
       this.lastUpdateTime = new Date()
     },
 
     handleImageUpdate() {
-      // Update global time when image is updated
       this.lastUpdateTime = new Date()
     },
 
@@ -411,23 +439,31 @@ export default {
     },
     
     formatTime(date) {
-      // Format time based on current locale
-      const currentLocale = this.$i18n.locale || 'en'
+      const currentLocale = this.currentCockpitLanguage || 'en'
       const localeString = currentLocale === 'tr' ? 'tr-TR' : 'en-US'
       return date.toLocaleTimeString(localeString)
     }
   },
+  
   created() {
-    // Mount öncesinde dili ayarla ki template doğru dilde render olsun
-    this.initializeLanguageEarly();
+    // Sadece dili başlat, tema DOM gerektirir
+    this.initializeLanguage();
   },
+  
   mounted() {
-    // Cockpit tema izlemeyi başlat
-    this.startWatching();
+    this.$nextTick(() => {
+      this.initializeApp();
+    });
   },
+  
   beforeUnmount() {
+    // Dil kilidini aç
+    if (this.$i18n?.unlockLanguageChanges) {
+      this.$i18n.unlockLanguageChanges();
+    }
+    
     // Tema izlemeyi durdur
-    this.stopWatching();
+    this.stopThemeWatching();
   }
 }
 </script>

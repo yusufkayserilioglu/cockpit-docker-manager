@@ -1,210 +1,168 @@
-
 <template>
-  <div v-if="visible" class="pf-v5-c-backdrop">
-    <div class="pf-v5-c-modal-box pf-m-lg">
-      <div class="pf-v5-c-modal-box__header">
-        <h1 class="pf-v5-c-modal-box__title">
-          <i class="fas fa-play pf-v5-u-mr-sm"></i>
+  <div v-if="visible" class="modal-backdrop" :class="themeClass">
+    <div class="modal-container">
+      <!-- Close Button - Top Right -->
+      <button 
+        class="modal-close-btn" 
+        type="button"
+        @click="closeModal"
+        :aria-label="$t('close')"
+      >
+        <i class="fas fa-times"></i>
+      </button>
+
+      <!-- Header -->
+      <div class="modal-header">
+        <h1 class="modal-title">
+          <i class="fas fa-play"></i>
           {{ $t('runImageModal') }}
         </h1>
-        <button 
-          class="pf-v5-c-button pf-m-plain close-btn" 
-          type="button"
-          @click="closeModal"
-          aria-label="Close"
-        >
-          <i class="fas fa-times" aria-hidden="true"></i>
-        </button>
       </div>
 
-      <div class="pf-v5-c-modal-box__body">
-        <form class="pf-v5-c-form">
+      <!-- Content -->
+      <div class="modal-body">
+        <div class="modal-form">
           <!-- Image -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('image') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <input 
-                class="pf-v5-c-form-control" 
-                type="text" 
-                v-model="formData.imageName"
-                readonly
-              />
-            </div>
+          <div class="form-group">
+            <label class="form-label">{{ $t('image') }}</label>
+            <input 
+              class="form-input" 
+              type="text" 
+              v-model="formData.imageName"
+              readonly
+            />
           </div>
 
           <!-- Container Name -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('containerName') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <input 
-                class="pf-v5-c-form-control" 
-                type="text" 
-                v-model="formData.containerName"
-                placeholder="my-container"
-              />
-            </div>
+          <div class="form-group">
+            <label class="form-label">{{ $t('containerName') }}</label>
+            <input 
+              class="form-input" 
+              type="text" 
+              v-model="formData.containerName"
+              :placeholder="$t('placeholderContainerName')"
+            />
           </div>
 
           <!-- Command -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('command') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <input 
-                class="pf-v5-c-form-control" 
-                type="text" 
-                v-model="formData.command"
-                placeholder="/bin/bash"
-              />
-            </div>
+          <div class="form-group">
+            <label class="form-label">{{ $t('command') }}</label>
+            <input 
+              class="form-input" 
+              type="text" 
+              v-model="formData.command"
+              :placeholder="$t('placeholderCommand')"
+            />
           </div>
 
           <!-- Memory Limit -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('memoryLimitOption') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <div class="memory-control">
+          <div class="form-group">
+            <label class="form-label">{{ $t('memoryLimitOption') }}</label>
+            <div class="option-wrapper">
+              <div class="option-header">
                 <input 
-                  class="pf-v5-c-check__input" 
+                  class="form-checkbox" 
                   type="checkbox" 
                   id="memory-enabled"
                   v-model="formData.memoryEnabled"
                 />
-                <div class="slider-container" :class="{ disabled: !formData.memoryEnabled }">
-                  <input 
-                    type="range" 
-                    class="pf-v5-c-slider__slider"
-                    v-model="formData.memoryLimit"
-                    min="64"
-                    max="8192"
-                    step="64"
-                    :disabled="!formData.memoryEnabled"
-                  />
-                  <span class="slider-value">{{ formData.memoryLimit }} {{ $t('mib') }}</span>
-                </div>
+                <label class="checkbox-label" for="memory-enabled">{{ $t('enableMemoryLimit') }}</label>
+              </div>
+              <div class="slider-group" v-if="formData.memoryEnabled">
+                <input 
+                  type="range" 
+                  class="form-slider"
+                  v-model="formData.memoryLimit"
+                  min="64"
+                  max="8192"
+                  step="64"
+                />
+                <span class="slider-value">{{ formData.memoryLimit }} {{ $t('mib') }}</span>
               </div>
             </div>
           </div>
 
           <!-- CPU Shares -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('cpuSharesOption') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <div class="cpu-control">
+          <div class="form-group">
+            <label class="form-label">{{ $t('cpuSharesOption') }}</label>
+            <div class="option-wrapper">
+              <div class="option-header">
                 <input 
-                  class="pf-v5-c-check__input" 
+                  class="form-checkbox" 
                   type="checkbox" 
                   id="cpu-enabled"
                   v-model="formData.cpuEnabled"
                 />
-                <div class="slider-container" :class="{ disabled: !formData.cpuEnabled }">
-                  <input 
-                    type="range" 
-                    class="pf-v5-c-slider__slider"
-                    v-model="formData.cpuShares"
-                    min="0"
-                    max="1024"
-                    step="64"
-                    :disabled="!formData.cpuEnabled"
-                  />
-                  <span class="slider-value">{{ formData.cpuShares }} {{ $t('shares') }}</span>
-                </div>
+                <label class="checkbox-label" for="cpu-enabled">{{ $t('enableCpuShares') }}</label>
+              </div>
+              <div class="slider-group" v-if="formData.cpuEnabled">
+                <input 
+                  type="range" 
+                  class="form-slider"
+                  v-model="formData.cpuShares"
+                  min="0"
+                  max="1024"
+                  step="64"
+                />
+                <span class="slider-value">{{ formData.cpuShares }} {{ $t('shares') }}</span>
               </div>
             </div>
           </div>
 
           <!-- With Terminal -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('withTerminal') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
+          <div class="form-group">
+            <label class="form-label">{{ $t('withTerminal') }}</label>
+            <div class="checkbox-wrapper">
               <input 
-                class="pf-v5-c-check__input" 
+                class="form-checkbox" 
                 type="checkbox" 
                 id="with-terminal"
                 v-model="formData.withTerminal"
               />
+              <label class="checkbox-label" for="with-terminal">{{ $t('attachTerminal') }}</label>
             </div>
           </div>
 
           <!-- Links -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('links') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <div class="option-container">
+          <div class="form-group">
+            <label class="form-label">{{ $t('links') }}</label>
+            <div class="option-wrapper">
+              <div class="option-header">
                 <input 
-                  class="pf-v5-c-check__input" 
+                  class="form-checkbox" 
                   type="checkbox" 
                   id="links-enabled"
                   v-model="formData.linksEnabled"
                 />
-                <label class="pf-v5-c-check__label" for="links-enabled">
-                  {{ $t('linkToAnotherContainer') }}
-                </label>
+                <label class="checkbox-label" for="links-enabled">{{ $t('linkToAnotherContainer') }}</label>
               </div>
-              <div v-if="formData.linksEnabled" class="dynamic-rows">
+              <div v-if="formData.linksEnabled" class="dynamic-section">
                 <div v-for="(link, index) in formData.links" :key="index" class="dynamic-row">
                   <div class="row-content">
-                    <select 
-                      class="pf-v5-c-form-control"
-                      v-model="link.container"
-                    >
-                      <option value="">{{ $t('selectContainer') }}</option>
-                      <option 
-                        v-for="container in availableContainers" 
-                        :key="container.id"
-                        :value="container.name"
-                      >
-                        {{ container.name }}
-                      </option>
-                    </select>
-                    <span class="field-label">{{ $t('alias') }}</span>
-                    <input 
-                      class="pf-v5-c-form-control alias-input" 
-                      type="text" 
-                      v-model="link.alias"
-                      :placeholder="$t('none')"
-                    />
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('container') }}</label>
+                      <select class="form-select" v-model="link.container">
+                        <option value="">{{ $t('selectContainer') }}</option>
+                        <option v-for="container in availableContainers" :key="container.id" :value="container.name">
+                          {{ container.name }}
+                        </option>
+                      </select>
+                    </div>
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('alias') }}</label>
+                      <input 
+                        class="form-input small" 
+                        type="text" 
+                        v-model="link.alias"
+                        :placeholder="$t('none')"
+                      />
+                    </div>
                   </div>
                   <div class="row-actions">
-                    <button 
-                      class="pf-v5-c-button pf-m-plain action-btn"
-                      type="button"
-                      @click="removeLink(index)"
-                    >
+                    <button class="action-btn remove" type="button" @click="removeLink(index)">
                       <i class="fas fa-times"></i>
                     </button>
-                    <button 
-                      class="pf-v5-c-button pf-m-plain action-btn"
-                      type="button"
-                      @click="addLink"
-                    >
+                    <button class="action-btn add" type="button" @click="addLink">
                       <i class="fas fa-plus"></i>
                     </button>
                   </div>
@@ -214,61 +172,52 @@
           </div>
 
           <!-- Ports -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('ports') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <div class="option-container">
+          <div class="form-group">
+            <label class="form-label">{{ $t('ports') }}</label>
+            <div class="option-wrapper">
+              <div class="option-header">
                 <input 
-                  class="pf-v5-c-check__input" 
+                  class="form-checkbox" 
                   type="checkbox" 
                   id="ports-enabled"
                   v-model="formData.portsEnabled"
                 />
-                <label class="pf-v5-c-check__label" for="ports-enabled">
-                  {{ $t('exposeContainerPorts') }}
-                </label>
+                <label class="checkbox-label" for="ports-enabled">{{ $t('exposeContainerPorts') }}</label>
               </div>
-              <div v-if="formData.portsEnabled" class="dynamic-rows">
+              <div v-if="formData.portsEnabled" class="dynamic-section">
                 <div v-for="(port, index) in formData.ports" :key="index" class="dynamic-row">
                   <div class="row-content">
-                    <input 
-                      class="pf-v5-c-form-control port-input" 
-                      type="number" 
-                      v-model="port.containerPort"
-                      placeholder="5185"
-                    />
-                    <select 
-                      class="pf-v5-c-form-control protocol-select" 
-                      v-model="port.protocol"
-                    >
-                      <option value="tcp">{{ $t('tcp') }}</option>
-                      <option value="udp">{{ $t('udp') }}</option>
-                    </select>
-                    <span class="field-label">{{ $t('toHostPort') }}</span>
-                    <input 
-                      class="pf-v5-c-form-control port-input" 
-                      type="number" 
-                      v-model="port.hostPort"
-                      :placeholder="$t('none')"
-                    />
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('containerPort') }}</label>
+                      <input 
+                        class="form-input small" 
+                        type="number" 
+                        v-model="port.containerPort"
+                        :placeholder="$t('placeholderPort')"
+                      />
+                    </div>
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('protocol') }}</label>
+                      <select class="form-select small" v-model="port.protocol">
+                        <option value="tcp">{{ $t('tcp') }}</option>
+                        <option value="udp">{{ $t('udp') }}</option>
+                      </select>
+                    </div>
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('toHostPort') }}</label>
+                      <input 
+                        class="form-input small" 
+                        type="number" 
+                        v-model="port.hostPort"
+                        :placeholder="$t('none')"
+                      />
+                    </div>
                   </div>
                   <div class="row-actions">
-                    <button 
-                      class="pf-v5-c-button pf-m-plain action-btn"
-                      type="button"
-                      @click="removePort(index)"
-                    >
+                    <button class="action-btn remove" type="button" @click="removePort(index)">
                       <i class="fas fa-times"></i>
                     </button>
-                    <button 
-                      class="pf-v5-c-button pf-m-plain action-btn"
-                      type="button"
-                      @click="addPort"
-                    >
+                    <button class="action-btn add" type="button" @click="addPort">
                       <i class="fas fa-plus"></i>
                     </button>
                   </div>
@@ -278,62 +227,53 @@
           </div>
 
           <!-- Volumes -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('volumes') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <div class="option-container">
+          <div class="form-group">
+            <label class="form-label">{{ $t('volumes') }}</label>
+            <div class="option-wrapper">
+              <div class="option-header">
                 <input 
-                  class="pf-v5-c-check__input" 
+                  class="form-checkbox" 
                   type="checkbox" 
                   id="volumes-enabled"
                   v-model="formData.volumesEnabled"
                 />
-                <label class="pf-v5-c-check__label" for="volumes-enabled">
-                  {{ $t('mountContainerVolumes') }}
-                </label>
+                <label class="checkbox-label" for="volumes-enabled">{{ $t('mountContainerVolumes') }}</label>
               </div>
-              <div v-if="formData.volumesEnabled" class="dynamic-rows">
+              <div v-if="formData.volumesEnabled" class="dynamic-section">
                 <div v-for="(volume, index) in formData.volumes" :key="index" class="dynamic-row">
                   <div class="row-content">
-                    <input 
-                      class="pf-v5-c-form-control volume-input" 
-                      type="text" 
-                      v-model="volume.containerPath"
-                      :placeholder="$t('none')"
-                    />
-                    <span class="field-label">{{ $t('toHostPath') }}</span>
-                    <input 
-                      class="pf-v5-c-form-control volume-input" 
-                      type="text" 
-                      v-model="volume.hostPath"
-                      :placeholder="$t('none')"
-                    />
-                    <select 
-                      class="pf-v5-c-form-control mode-select" 
-                      v-model="volume.mode"
-                    >
-                      <option value="">{{ $t('default') }}</option>
-                      <option value="rw">{{ $t('readWrite') }}</option>
-                      <option value="ro">{{ $t('readOnly') }}</option>
-                    </select>
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('containerPath') }}</label>
+                      <input 
+                        class="form-input medium" 
+                        type="text" 
+                        v-model="volume.containerPath"
+                        :placeholder="$t('none')"
+                      />
+                    </div>
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('toHostPath') }}</label>
+                      <input 
+                        class="form-input medium" 
+                        type="text" 
+                        v-model="volume.hostPath"
+                        :placeholder="$t('none')"
+                      />
+                    </div>
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('mode') }}</label>
+                      <select class="form-select small" v-model="volume.mode">
+                        <option value="">{{ $t('default') }}</option>
+                        <option value="rw">{{ $t('readWrite') }}</option>
+                        <option value="ro">{{ $t('readOnly') }}</option>
+                      </select>
+                    </div>
                   </div>
                   <div class="row-actions">
-                    <button 
-                      class="pf-v5-c-button pf-m-plain action-btn"
-                      type="button"
-                      @click="removeVolume(index)"
-                    >
+                    <button class="action-btn remove" type="button" @click="removeVolume(index)">
                       <i class="fas fa-times"></i>
                     </button>
-                    <button 
-                      class="pf-v5-c-button pf-m-plain action-btn"
-                      type="button"
-                      @click="addVolume"
-                    >
+                    <button class="action-btn add" type="button" @click="addVolume">
                       <i class="fas fa-plus"></i>
                     </button>
                   </div>
@@ -343,57 +283,51 @@
           </div>
 
           <!-- Environment Variables -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('environment') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <div class="option-container">
+          <div class="form-group">
+            <label class="form-label">{{ $t('environment') }}</label>
+            <div class="option-wrapper">
+              <div class="option-header">
                 <input 
-                  class="pf-v5-c-check__input" 
+                  class="form-checkbox" 
                   type="checkbox" 
                   id="env-enabled"
                   v-model="formData.envEnabled"
                 />
-                <label class="pf-v5-c-check__label" for="env-enabled">
-                  {{ $t('setContainerEnvironmentVariables') }}
-                </label>
+                <label class="checkbox-label" for="env-enabled">{{ $t('setContainerEnvironmentVariables') }}</label>
               </div>
-              <div v-if="formData.envEnabled" class="dynamic-rows">
+              <div v-if="formData.envEnabled" class="dynamic-section">
                 <div v-for="(env, index) in formData.envVars" :key="index" class="dynamic-row">
                   <div class="row-content">
-                    <span class="field-label">{{ $t('key') }}</span>
-                    <input 
-                      class="pf-v5-c-form-control env-input" 
-                      type="text" 
-                      v-model="env.key"
-                      :readonly="env.readonly"
-                      placeholder="KEY"
-                    />
-                    <span class="field-label">{{ $t('value') }}</span>
-                    <input 
-                      class="pf-v5-c-form-control env-input" 
-                      type="text" 
-                      v-model="env.value"
-                      :placeholder="$t('value')"
-                    />
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('key') }}</label>
+                      <input 
+                        class="form-input medium" 
+                        type="text" 
+                        v-model="env.key"
+                        :readonly="env.readonly"
+                        :placeholder="$t('placeholderKey')"
+                      />
+                    </div>
+                    <div class="input-group">
+                      <label class="input-label">{{ $t('value') }}</label>
+                      <input 
+                        class="form-input medium" 
+                        type="text" 
+                        v-model="env.value"
+                        :placeholder="$t('placeholderValue')"
+                      />
+                    </div>
                   </div>
                   <div class="row-actions">
                     <button 
-                      class="pf-v5-c-button pf-m-plain action-btn"
-                      type="button"
+                      class="action-btn remove" 
+                      type="button" 
                       @click="removeEnvVar(index)"
                       :disabled="env.readonly"
                     >
                       <i class="fas fa-times"></i>
                     </button>
-                    <button 
-                      class="pf-v5-c-button pf-m-plain action-btn"
-                      type="button"
-                      @click="addEnvVar"
-                    >
+                    <button class="action-btn add" type="button" @click="addEnvVar">
                       <i class="fas fa-plus"></i>
                     </button>
                   </div>
@@ -403,30 +337,22 @@
           </div>
 
           <!-- Restart Policy -->
-          <div class="pf-v5-c-form__group">
-            <div class="pf-v5-c-form__group-label">
-              <label class="pf-v5-c-form__label">
-                <span class="pf-v5-c-form__label-text">{{ $t('restartPolicy') }}</span>
-              </label>
-            </div>
-            <div class="pf-v5-c-form__group-control">
-              <select 
-                class="pf-v5-c-form-control restart-select" 
-                v-model="formData.restartPolicy"
-              >
-                <option value="no">{{ $t('no') }}</option>
-                <option value="always">{{ $t('always') }}</option>
-                <option value="unless-stopped">{{ $t('unlessStopped') }}</option>
-                <option value="on-failure">{{ $t('onFailure') }}</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label class="form-label">{{ $t('restartPolicy') }}</label>
+            <select class="form-select" v-model="formData.restartPolicy">
+              <option value="no">{{ $t('no') }}</option>
+              <option value="always">{{ $t('always') }}</option>
+              <option value="unless-stopped">{{ $t('unlessStopped') }}</option>
+              <option value="on-failure">{{ $t('onFailure') }}</option>
+            </select>
           </div>
-        </form>
+        </div>
       </div>
 
-      <div class="pf-v5-c-modal-box__footer">
+      <!-- Footer -->
+      <div class="modal-footer">
         <button 
-          class="pf-v5-c-button pf-m-link"
+          class="btn btn-secondary"
           type="button"
           @click="closeModal"
           :disabled="loading"
@@ -434,12 +360,12 @@
           {{ $t('cancel') }}
         </button>
         <button 
-          class="pf-v5-c-button pf-m-primary"
+          class="btn btn-primary"
           type="button"
           @click="runContainer"
           :disabled="loading"
         >
-          <i v-if="loading" class="fas fa-spinner fa-spin pf-v5-u-mr-sm"></i>
+          <i v-if="loading" class="fas fa-spinner fa-spin"></i>
           {{ $t('run') }}
         </button>
       </div>
@@ -496,6 +422,16 @@ export default {
         ],
         restartPolicy: 'no'
       }
+    }
+  },
+  computed: {
+    themeClass() {
+      if (typeof document !== 'undefined') {
+        return document.body.classList.contains('pf-theme-dark') || 
+               document.documentElement.classList.contains('pf-theme-dark') 
+               ? 'pf-theme-dark' : ''
+      }
+      return ''
     }
   },
   watch: {
@@ -617,211 +553,265 @@ export default {
     },
 
     closeModal() {
+      this.resetForm()
       this.$emit('close')
+    },
+
+    resetForm() {
+      this.formData = {
+        imageName: '',
+        containerName: '',
+        command: '',
+        memoryEnabled: false,
+        memoryLimit: 512,
+        cpuEnabled: false,
+        cpuShares: 512,
+        withTerminal: false,
+        linksEnabled: false,
+        links: [{ container: '', alias: '' }],
+        portsEnabled: false,
+        ports: [{ containerPort: '', hostPort: '', protocol: 'tcp' }],
+        volumesEnabled: false,
+        volumes: [{ containerPath: '', hostPath: '', mode: '' }],
+        envEnabled: false,
+        envVars: [
+          { key: 'PATH', value: '', readonly: true },
+          { key: 'NODE_VERSION', value: '', readonly: true },
+          { key: 'YARN_VERSION', value: '', readonly: true }
+        ],
+        restartPolicy: 'no'
+      }
+      this.loading = false
+      this.imageDetails = null
     }
   }
 }
 </script>
 
 <style>
-/* RunImageModal.vue için Dark Theme CSS */
-
-/* Dark Theme Modal */
-.pf-theme-dark .pf-v5-c-backdrop {
-  background-color: rgba(0, 0, 0, 0.8);
+/* Dark Theme Styles - Complete Dark Mode */
+.pf-theme-dark .modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.85);
 }
 
-.pf-theme-dark .pf-v5-c-modal-box {
-  background-color: var(--app-surface-color, #2d2d2d);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  color: var(--app-text-color, #f0f0f0);
+.pf-theme-dark .modal-container {
+  background-color: var(--app-surface-color, #1f2937);
+  color: var(--app-text-color, #ffffff);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  border: 1px solid var(--app-border-color, #374151);
 }
 
-/* Dark Theme Modal Header */
-.pf-theme-dark .pf-v5-c-modal-box__header {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-bottom-color: var(--app-border-color, #4a4a4a);
+.pf-theme-dark .modal-close-btn {
+  color: var(--app-text-color, #ffffff);
+  background-color: var(--app-surface-color, #374151);
+  border: 1px solid var(--app-border-color, #4b5563);
 }
 
-.pf-theme-dark .pf-v5-c-modal-box__title {
-  color: var(--app-text-color, #f0f0f0);
+.pf-theme-dark .modal-close-btn:hover {
+  color: var(--app-text-color, #ffffff);
+  background-color: #4b5563;
+  border-color: #6b7280;
 }
 
-/* Dark Theme Modal Footer */
-.pf-theme-dark .pf-v5-c-modal-box__footer {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-top-color: var(--app-border-color, #4a4a4a);
+.pf-theme-dark .modal-header {
+  background-color: var(--app-surface-color, #1f2937);
+  border-bottom: 1px solid var(--app-border-color, #374151);
 }
 
-/* Dark Theme Form Labels */
-.pf-theme-dark .pf-v5-c-form__label-text {
-  color: var(--app-text-color, #f0f0f0);
-  font-weight: 600;
+.pf-theme-dark .modal-title {
+  color: var(--app-text-color, #ffffff);
 }
 
-/* Dark Theme Form Controls */
-.pf-theme-dark .pf-v5-c-form-control {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: var(--app-border-color, #4a4a4a);
-  color: var(--app-text-color, #f0f0f0);
+.pf-theme-dark .modal-title i {
+  color: var(--app-text-color, #ffffff);
 }
 
-.pf-theme-dark .pf-v5-c-form-control:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 0.125rem rgba(96, 165, 250, 0.25);
+.pf-theme-dark .modal-body {
+  background-color: var(--app-surface-color, #1f2937);
 }
 
-.pf-theme-dark .pf-v5-c-form-control:read-only {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: var(--app-text-secondary, #b0b0b0);
+.pf-theme-dark .modal-body::-webkit-scrollbar-track {
+  background: #374151;
 }
 
-.pf-theme-dark .pf-v5-c-form-control option {
-  background-color: var(--app-surface-color, #2d2d2d);
-  color: var(--app-text-color, #f0f0f0);
+.pf-theme-dark .modal-body::-webkit-scrollbar-thumb {
+  background: #4b5563;
 }
 
-/* Dark Theme Checkboxes */
-.pf-theme-dark .pf-v5-c-check__input {
-  accent-color: #0ea5e9;
+.pf-theme-dark .modal-body::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
 }
 
-.pf-theme-dark .pf-v5-c-check__label {
-  color: var(--app-text-color, #f0f0f0);
+.pf-theme-dark .modal-footer {
+  background-color: var(--app-surface-color, #1f2937);
+  border-top: 1px solid var(--app-border-color, #374151);
 }
 
-/* Dark Theme Sliders */
-.pf-theme-dark .pf-v5-c-slider__slider {
-  background: rgba(255, 255, 255, 0.2);
+.pf-theme-dark .form-label {
+  color: var(--app-text-color, #ffffff);
 }
 
-.pf-theme-dark .pf-v5-c-slider__slider::-webkit-slider-thumb {
-  background: #0ea5e9;
-  border-color: var(--app-surface-color, #2d2d2d);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+.pf-theme-dark .form-input,
+.pf-theme-dark .form-select {
+  background-color: #374151;
+  border-color: var(--app-border-color, #4b5563);
+  color: var(--app-text-color, #ffffff);
 }
 
-.pf-theme-dark .pf-v5-c-slider__slider::-moz-range-thumb {
-  background: #0ea5e9;
-  border-color: var(--app-surface-color, #2d2d2d);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+.pf-theme-dark .form-input:focus,
+.pf-theme-dark .form-select:focus {
+  border-color: #6b7280;
+  box-shadow: 0 0 0 0.125rem rgba(107, 114, 128, 0.4);
+  background-color: #4b5563;
+}
+
+.pf-theme-dark .form-input:read-only {
+  background-color: #2d3748;
+  color: var(--app-text-secondary, #d1d5db);
+  border-color: #4a5568;
+}
+
+.pf-theme-dark .form-input::placeholder {
+  color: var(--app-text-secondary, #9ca3af);
+  opacity: 0.8;
+}
+
+.pf-theme-dark .form-select option {
+  background-color: #374151;
+  color: var(--app-text-color, #ffffff);
+}
+
+.pf-theme-dark .form-checkbox {
+  accent-color: #9ca3af;
+  filter: brightness(1.1);
+}
+
+.pf-theme-dark .checkbox-label,
+.pf-theme-dark .input-label {
+  color: var(--app-text-color, #ffffff);
+}
+
+.pf-theme-dark .option-wrapper {
+  background-color: #2d3748;
+  border: 1px solid var(--app-border-color, #4b5563);
+}
+
+.pf-theme-dark .option-header {
+  background-color: #374151;
+  border: 1px solid var(--app-border-color, #4b5563);
+}
+
+.pf-theme-dark .checkbox-wrapper {
+  background-color: #2d3748;
+  border: 1px solid var(--app-border-color, #4b5563);
+}
+
+.pf-theme-dark .form-slider {
+  background: #4b5563;
+}
+
+.pf-theme-dark .form-slider::-webkit-slider-thumb {
+  background: #9ca3af;
+  border: 2px solid #1f2937;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.pf-theme-dark .form-slider::-moz-range-thumb {
+  background: #9ca3af;
+  border: 2px solid #1f2937;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
 .pf-theme-dark .slider-value {
-  color: var(--app-text-color, #f0f0f0);
-  font-weight: 600;
+  color: var(--app-text-color, #ffffff);
 }
 
-/* Dark Theme Slider Container */
-.pf-theme-dark .slider-container.disabled {
-  opacity: 0.4;
+.pf-theme-dark .slider-group {
+  background-color: #374151;
+  border: 1px solid var(--app-border-color, #4b5563);
 }
 
-/* Dark Theme Dynamic Rows */
-.pf-theme-dark .dynamic-rows {
-  border-color: var(--app-border-color, #4a4a4a);
-  background-color: var(--app-surface-color, #2d2d2d);
+.pf-theme-dark .dynamic-section {
+  border: 1px solid var(--app-border-color, #4b5563);
+  background-color: #2d3748;
 }
 
 .pf-theme-dark .dynamic-row {
-  border-bottom-color: var(--app-border-color, #4a4a4a);
-  background-color: var(--app-surface-color, #2d2d2d);
+  border-bottom: 1px solid var(--app-border-color, #4b5563);
+  background-color: #2d3748;
 }
 
 .pf-theme-dark .dynamic-row:nth-child(even) {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: #374151;
 }
 
 .pf-theme-dark .dynamic-row:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: #374151;
 }
 
-/* Dark Theme Field Labels */
-.pf-theme-dark .field-label {
-  color: var(--app-text-color, #f0f0f0);
-  font-weight: 500;
-}
-
-/* Dark Theme Action Buttons */
 .pf-theme-dark .action-btn {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: var(--app-border-color, #4a4a4a);
-  color: var(--app-text-secondary, #b0b0b0);
+  background-color: #4b5563;
+  border: 1px solid var(--app-border-color, #6b7280);
+  color: var(--app-text-color, #ffffff);
 }
 
 .pf-theme-dark .action-btn:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.2);
-  border-color: #60a5fa;
-  color: #60a5fa;
+  background-color: #6b7280;
+  border-color: #9ca3af;
+  color: var(--app-text-color, #ffffff);
+}
+
+.pf-theme-dark .action-btn.remove:hover:not(:disabled) {
+  border-color: #9ca3af;
+  color: var(--app-text-color, #ffffff);
+  background-color: #6b7280;
+}
+
+.pf-theme-dark .action-btn.add:hover:not(:disabled) {
+  border-color: #9ca3af;
+  color: var(--app-text-color, #ffffff);
+  background-color: #6b7280;
 }
 
 .pf-theme-dark .action-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.4;
 }
 
-/* Dark Theme Modal Buttons */
-.pf-theme-dark .pf-v5-c-button.pf-m-primary {
-  background-color: #0ea5e9;
-  border-color: #0ea5e9;
-  color: white;
+.pf-theme-dark .btn.btn-primary {
+  background-color: #4b5563;
+  border-color: #4b5563;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-.pf-theme-dark .pf-v5-c-button.pf-m-primary:hover:not(:disabled) {
-  background-color: #0284c7;
-  border-color: #0284c7;
+.pf-theme-dark .btn.btn-primary:hover:not(:disabled) {
+  background-color: #374151;
+  border-color: #374151;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
-.pf-theme-dark .pf-v5-c-button.pf-m-primary:disabled {
-  background-color: rgba(14, 165, 233, 0.5);
-  border-color: rgba(14, 165, 233, 0.5);
+.pf-theme-dark .btn.btn-primary:disabled {
+  background-color: #6b7280;
   opacity: 0.6;
+  box-shadow: none;
 }
 
-.pf-theme-dark .pf-v5-c-button.pf-m-link {
+.pf-theme-dark .btn.btn-secondary {
   background-color: transparent;
-  color: #60a5fa;
-  border-color: transparent;
+  border: 1px solid var(--app-border-color, #4b5563);
+  color: var(--app-text-color, #ffffff);
 }
 
-.pf-theme-dark .pf-v5-c-button.pf-m-link:hover:not(:disabled) {
-  color: #93c5fd;
-  background-color: rgba(96, 165, 250, 0.1);
-}
-
-/* Dark Theme Close Button */
-.pf-theme-dark .close-btn {
-  color: var(--app-text-secondary, #b0b0b0);
-}
-
-.pf-theme-dark .close-btn:hover {
-  color: var(--app-text-color, #f0f0f0);
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-/* Dark Theme Form Groups */
-.pf-theme-dark .pf-v5-c-form__group {
-  border-bottom-color: var(--app-border-color, #4a4a4a);
-}
-
-/* Dark Theme Icons */
-.pf-theme-dark .fa-play,
-.pf-theme-dark .fa-times,
-.pf-theme-dark .fa-plus,
-.pf-theme-dark .fa-spinner {
-  color: inherit;
-}
-
-/* Dark Theme Select Focus */
-.pf-theme-dark .protocol-select:focus,
-.pf-theme-dark .mode-select:focus,
-.pf-theme-dark .restart-select:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 0.125rem rgba(96, 165, 250, 0.25);
+.pf-theme-dark .btn.btn-secondary:hover:not(:disabled) {
+  background-color: #374151;
+  border-color: #6b7280;
+  color: var(--app-text-color, #ffffff);
 }
 </style>
 
 <style scoped>
-.pf-v5-c-backdrop {
+/* Modal Base */
+.modal-backdrop {
   position: fixed;
   top: 0;
   left: 0;
@@ -832,183 +822,282 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
 }
 
-.pf-v5-c-modal-box {
+.modal-container {
   background-color: #ffffff;
   border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  max-width: 700px;
-  width: 90%;
-  height: 95vh;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e7eb;
+  max-width: 800px;
+  width: 100%;
+  max-height: 95vh;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
-.pf-v5-c-modal-box__header {
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #e5e5e5;
+/* Close Button - Top Right */
+.modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  background-color: #fafafa;
+  justify-content: center;
+  border-radius: 6px;
+  background-color: #f9fafb;
+  border: 1px solid #d1d5db;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  z-index: 10;
 }
 
-.pf-v5-c-modal-box__title {
+.modal-close-btn:hover {
+  background-color: #f3f4f6;
+  border-color: #9ca3af;
+  color: #374151;
+}
+
+.modal-close-btn i {
+  font-size: 16px;
+}
+
+/* Header */
+.modal-header {
+  padding: 24px 32px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+  border-radius: 8px 8px 0 0;
+}
+
+.modal-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  color: #151515;
-}
-
-.pf-v5-c-modal-box__body {
-  padding: 1rem 2rem;
-  flex: 1;
-  overflow-y: auto;
-}
-
-.pf-v5-c-modal-box__footer {
-  padding: 0.75rem 2rem 1rem;
-  border-top: 1px solid #e5e5e5;
+  color: #111827;
   display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 12px;
+  padding-right: 60px; /* Space for close button */
+}
+
+.modal-title i {
+  color: #6b7280;
+}
+
+/* Body */
+.modal-body {
+  flex: 1;
+  padding: 24px 32px;
+  overflow-y: auto;
+  background-color: #ffffff;
+}
+
+.modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 4px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Form */
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+.form-input {
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background-color: #ffffff;
+  color: #111827;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #6b7280;
+  box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.1);
   background-color: #fafafa;
 }
 
-.pf-v5-c-form__group {
-  margin-bottom: 0;
-  padding: 0.75rem 0;
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 0.75rem;
+.form-input:read-only {
+  background-color: #f9fafb;
+  color: #6b7280;
+  border-color: #e5e7eb;
+}
+
+.form-input.small {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.form-input.medium {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.form-select {
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background-color: #ffffff;
+  color: #111827;
+  cursor: pointer;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: #6b7280;
+  box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.1);
+  background-color: #fafafa;
+}
+
+.form-select.small {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.form-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #6b7280;
+  cursor: pointer;
+}
+
+/* Option Wrapper */
+.option-wrapper {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.option-header {
+  display: flex;
   align-items: center;
-  border-bottom: 1px solid #e8e8e8;
-}
-
-.pf-v5-c-form__group:last-child {
-  border-bottom: none;
-}
-
-.pf-v5-c-form__group-label {
-  padding-top: 0.5rem;
-}
-
-.pf-v5-c-form__label-text {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #000000;
-}
-
-.pf-v5-c-form-control {
-  padding: 0.375rem 0.75rem;
-  border: 1px solid #c7c7c7;
+  gap: 12px;
+  padding: 12px;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
   border-radius: 4px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  background-color: #ffffff;
-  color: #000000;
-  transition: border-color 0.15s ease-in-out;
 }
 
-.pf-v5-c-form-control option {
-  color: #000000;
-  background-color: #ffffff;
-}
-
-.pf-v5-c-form-control:read-only {
-  background-color: #f5f5f5;
-  color: #6a6e73;
-}
-
-.pf-v5-c-form-control:focus {
-  border-color: #06c;
-  outline: 0;
-  box-shadow: 0 0 0 0.125rem rgba(0, 102, 204, 0.25);
-}
-
-/* Memory and CPU Controls */
-.memory-control, .cpu-control {
+.checkbox-wrapper {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 16px;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 12px;
 }
 
-.slider-container {
+.checkbox-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+}
+
+.input-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+/* Slider */
+.slider-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  flex: 1;
+  gap: 16px;
+  padding: 12px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
 }
 
-.slider-container.disabled {
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-.pf-v5-c-slider__slider {
+.form-slider {
   flex: 1;
   height: 6px;
   border-radius: 3px;
-  background: #e5e5e5;
+  background: #e5e7eb;
   outline: none;
   cursor: pointer;
 }
 
-.pf-v5-c-slider__slider::-webkit-slider-thumb {
+.form-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #06c;
+  background: #6b7280;
   cursor: pointer;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-.pf-v5-c-slider__slider::-moz-range-thumb {
+.form-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #06c;
+  background: #6b7280;
   cursor: pointer;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .slider-value {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #000000;
-  min-width: 80px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+  min-width: 100px;
   text-align: right;
 }
 
-.pf-v5-c-check__input {
-  margin: 0;
-  width: 16px;
-  height: 16px;
-}
-
-/* Option containers */
-.option-container {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.pf-v5-c-check__label {
-  font-size: 0.875rem;
-  color: #000000;
-  margin: 0;
-}
-
-/* Dynamic rows - Modern Table Style */
-.dynamic-rows {
-  border: 1px solid #d2d2d2;
-  border-radius: 4px;
+/* Dynamic Section */
+.dynamic-section {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
   overflow: hidden;
   background-color: #ffffff;
 }
@@ -1016,12 +1105,12 @@ export default {
 .dynamic-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #e8e8e8;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid #f3f4f6;
   background-color: #ffffff;
-  transition: background-color 0.1s ease;
+  transition: background-color 0.15s ease;
+  gap: 20px;
 }
 
 .dynamic-row:last-child {
@@ -1029,104 +1118,66 @@ export default {
 }
 
 .dynamic-row:nth-child(even) {
-  background-color: #f9f9f9;
+  background-color: #f9fafb;
 }
 
 .dynamic-row:hover {
-  background-color: #f0f8ff;
+  background-color: #f3f4f6;
 }
 
 .row-content {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: end;
+  gap: 20px;
   flex: 1;
-  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
 }
 
 .row-actions {
   display: flex;
-  gap: 0.25rem;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-.field-label {
-  font-size: 0.75rem;
-  color: #000000;
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-/* Input sizing */
-.port-input {
-  width: 80px;
-  flex-shrink: 0;
-}
-
-.protocol-select {
-  width: 90px;
-  flex-shrink: 0;
-  color: #000000;
-}
-
-.protocol-select option {
-  color: #000000;
-}
-
-.alias-input {
-  width: 100px;
-  flex-shrink: 0;
-}
-
-.env-input {
-  flex: 1;
-  min-width: 100px;
-}
-
-.volume-input {
-  flex: 1;
-  min-width: 120px;
-}
-
-.mode-select {
-  width: 100px;
-  flex-shrink: 0;
-  color: #000000;
-}
-
-.mode-select option {
-  color: #000000;
-}
-
-.restart-select {
-  width: 200px;
-  color: #000000;
-}
-
-.restart-select option {
-  color: #000000;
-}
-
-/* Action buttons */
+/* Action Buttons */
 .action-btn {
-  padding: 0.25rem;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  background-color: transparent;
-  border: 1px solid #c7c7c7;
-  color: #6a6e73;
+  background-color: #f3f4f6;
+  border: 1px solid #d1d5db;
+  color: #6b7280;
+  cursor: pointer;
   transition: all 0.15s ease-in-out;
   flex-shrink: 0;
 }
 
 .action-btn:hover:not(:disabled) {
-  background-color: #f5f5f5;
-  border-color: #06c;
-  color: #06c;
+  background-color: #e5e7eb;
+  border-color: #9ca3af;
+  color: #374151;
+}
+
+.action-btn.remove:hover:not(:disabled) {
+  border-color: #9ca3af;
+  color: #6b7280;
+  background-color: #f9fafb;
+}
+
+.action-btn.add:hover:not(:disabled) {
+  border-color: #6b7280;
+  color: #374151;
+  background-color: #f3f4f6;
 }
 
 .action-btn:disabled {
@@ -1135,82 +1186,143 @@ export default {
 }
 
 .action-btn i {
-  font-size: 0.75rem;
+  font-size: 14px;
 }
 
-/* Footer buttons */
-.pf-v5-c-button {
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  border-radius: 4px;
+/* Footer */
+.modal-footer {
+  padding: 20px 32px 24px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  background-color: #f9fafb;
+  border-radius: 0 0 8px 8px;
+}
+
+/* Buttons */
+.btn {
+  padding: 12px 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
   border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.15s ease-in-out;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 100px;
+  justify-content: center;
 }
 
-.pf-v5-c-button.pf-m-primary {
-  background-color: #06c;
+.btn.btn-primary {
+  background-color: #4b5563;
   color: #ffffff;
-  border-color: #06c;
+  border-color: #4b5563;
+  box-shadow: 0 2px 8px rgba(75, 85, 99, 0.2);
 }
 
-.pf-v5-c-button.pf-m-primary:hover:not(:disabled) {
-  background-color: #004b95;
-  border-color: #004b95;
+.btn.btn-primary:hover:not(:disabled) {
+  background-color: #374151;
+  border-color: #374151;
+  box-shadow: 0 4px 12px rgba(75, 85, 99, 0.3);
 }
 
-.pf-v5-c-button.pf-m-link {
+.btn.btn-primary:disabled {
+  background-color: #9ca3af;
+  border-color: #9ca3af;
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn.btn-secondary {
   background-color: transparent;
-  color: #06c;
-  border-color: transparent;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
 }
 
-.pf-v5-c-button.pf-m-link:hover:not(:disabled) {
-  color: #004b95;
-  text-decoration: underline;
+.btn.btn-secondary:hover:not(:disabled) {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+  color: #374151;
 }
 
-.pf-v5-c-button:disabled {
+.btn.btn-secondary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .pf-v5-c-modal-box {
-    width: 95%;
-    margin: 1rem;
+  .modal-container {
+    margin: 10px;
+    max-height: calc(100vh - 20px);
   }
   
-  .pf-v5-c-form__group {
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding-left: 20px;
+    padding-right: 20px;
   }
   
-  .pf-v5-c-form__group-label {
-    padding-top: 0;
+  .modal-close-btn {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
   }
   
-  .memory-control, .cpu-control {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-  
-  .dynamic-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
+  .modal-title {
+    font-size: 1.25rem;
+    padding-right: 50px;
   }
   
   .row-content {
     flex-direction: column;
-    gap: 0.5rem;
+    align-items: stretch;
+    gap: 12px;
   }
   
-  .row-actions {
-    align-self: flex-end;
+  .input-group {
+    min-width: auto;
+  }
+  
+  .form-input.small,
+  .form-input.medium {
+    width: 100%;
+  }
+  
+  .form-select.small {
+    width: 100%;
+  }
+  
+  .modal-footer {
+    flex-direction: column-reverse;
+  }
+  
+  .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-backdrop {
+    padding: 10px;
+  }
+  
+  .modal-container {
+    border-radius: 8px;
+  }
+  
+  .modal-header {
+    border-radius: 8px 8px 0 0;
+  }
+  
+  .modal-footer {
+    border-radius: 0 0 8px 8px;
   }
 }
 </style>

@@ -5,13 +5,13 @@
   },
   "tools": {
     "index": {
-      "label": "DockerX"
+      "label": "Docker"
     }
   },
   "preload": ["po.js"],
   "menu": {
     "index": {
-      "label": "DockerX",
+      "label": "Docker",
       "order": 30,
       "path": "index.html"
     }

@@ -1,97 +1,98 @@
-// Simple i18n plugin for Cockpit (CSP compatible)
+// Simple i18n plugin for Cockpit Vue apps
 import { translations } from './translations.js'
 
 class SimpleI18n {
   constructor() {
     this.messages = translations
     this.watchers = []
-    // Set initial locale safely
-    try {
-      this.locale = this.getCockpitLanguage()
-    } catch (error) {
-      // Silently fallback to English
-      this.locale = 'en'
-    }
+    this.isInitialized = false
+    this.isLocked = false
+    
+    // Safe initial locale
+    this.locale = 'en'
   }
 
-  getCockpitLanguage() {
-    try {
-      const cockpitLang = localStorage.getItem('cockpit.lang')
-      
-      if (cockpitLang) {
-        // Normalize language code (en-us -> en, tr-TR -> tr, etc.)
-        const langCode = cockpitLang.toLowerCase().split('-')[0]
-        
-        // Check if we have translations for this language
-        if (this.messages && this.messages[langCode]) {
-          return langCode
-        }
-        
-        // Default mappings for common language codes
-        if (langCode === 'tr') {
-          return 'tr'
-        }
-        
-        if (langCode === 'en') {
-          return 'en'
-        }
-      }
-      // Default to English
-      return 'en'
-    } catch (error) {
-      // Silently fallback to English
-      return 'en'
-    }
-  }
-
+  // Translation method
   t(key) {
-    // Return key if invalid
     if (!key) return ''
     
-    // Safely access translations with fallback
     try {
       const currentMessages = this.messages[this.locale] || this.messages['en'] || {}
       return currentMessages[key] || this.messages['en']?.[key] || key
     } catch (error) {
-      // If any error occurs, just return the key
       return key
     }
   }
 
-  setLocale(locale) {
-    // Only set locale if we have translations for it
+  // Set locale with lock check
+  setLocale(locale, force = false) {
+    if (this.isLocked && !force) {
+      return false
+    }
+
     if (locale && this.messages && this.messages[locale]) {
       this.locale = locale
+      
+      // Save to storage
+      try {
+        localStorage.setItem('app-language', locale)
+        window.COCKPIT_LANGUAGE = locale
+      } catch (e) {
+        // Storage error - ignore
+      }
+      
       this.notifyWatchers()
+      return true
+    }
+    return false
+  }
+
+  // Initialize from App.vue (called once)
+  initializeFromApp(locale) {
+    if (!this.isInitialized) {
+      this.setLocale(locale, true)
+      this.isInitialized = true
+      this.lockLanguageChanges()
     }
   }
 
+  // Lock language changes
+  lockLanguageChanges() {
+    this.isLocked = true
+  }
+
+  // Unlock language changes
+  unlockLanguageChanges() {
+    this.isLocked = false
+  }
+
+  // Watch locale changes
   watchLocale(callback) {
     this.watchers.push(callback)
   }
 
+  // Notify watchers
   notifyWatchers() {
-    this.watchers.forEach(callback => callback(this.locale))
+    this.watchers.forEach(callback => {
+      try {
+        callback(this.locale)
+      } catch (error) {
+        // Watcher error - ignore
+      }
+    })
   }
 
+  // Start watching (only storage events, no intervals)
   startWatching() {
-    // Watch localStorage changes
     window.addEventListener('storage', (e) => {
-      if (e.key === 'cockpit.lang' && e.newValue) {
-        const newLang = this.getCockpitLanguage()
-        if (newLang !== this.locale) {
+      // Only listen to manual storage changes when not locked
+      if (!this.isLocked && (e.key === 'app-language' || e.key === 'cockpit-lang') && e.newValue) {
+        const newLang = e.newValue.split('-')[0].toLowerCase()
+        if (newLang !== this.locale && this.messages[newLang]) {
           this.setLocale(newLang)
         }
       }
     })
-
-    // Also check periodically
-    setInterval(() => {
-      const currentLang = this.getCockpitLanguage()
-      if (currentLang !== this.locale) {
-        this.setLocale(currentLang)
-      }
-    }, 2000)
   }
 }
 
@@ -102,26 +103,24 @@ i18n.startWatching()
 // Vue plugin
 export default {
   install(app) {
-    // Make $t available in templates with safe access
+    // Global $t method
     app.config.globalProperties.$t = (key) => {
       try {
         return i18n.t(key)
       } catch (error) {
-        // Silently return the key as fallback
         return key
       }
     }
     
-    // Make i18n instance available
+    // Global $i18n instance
     app.config.globalProperties.$i18n = i18n
     
-    // Provide reactive locale
+    // Provide i18n
     app.provide('i18n', i18n)
     
-    // Force re-render when locale changes
+    // Watch locale changes for re-renders (only when unlocked)
     i18n.watchLocale(() => {
-      // Force all components to re-render
-      if (app._instance) {
+      if (app._instance && !i18n.isLocked) {
         app._instance.update()
       }
     })

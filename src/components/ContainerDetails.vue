@@ -403,7 +403,7 @@ export default {
 /* Dark Theme Volume ve Environment Lists */
 .pf-theme-dark .volume-item,
 .pf-theme-dark .env-item {
-  background-color: rgba(43, 25, 145, 0.08) !important;
+  background-color: rgba(0, 0, 0, 0.322) !important;
   border: 1px solid var(--app-border-color, #4a4a4a);
   color: var(--app-text-color, #f0f0f0) !important;
 }
@@ -428,8 +428,8 @@ export default {
 }
 
 .pf-theme-dark .env-item code {
-  background-color: rgba(32, 32, 32, 0.25) !important; 
-  color: #bfbedd !important; 
+  background-color: rgba(0, 0, 0, 0.25) !important; 
+  color: #dddddd !important; 
   border: 1px solid #343435;
 }
 

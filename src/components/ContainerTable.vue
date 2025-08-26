@@ -209,9 +209,6 @@ export default {
     }
   },
   mounted() {
-    // App.vue'dan gelen Cockpit bilgilerini kullanabilirsin
-    console.log('Cockpit Language:', this.getCockpitLanguage());
-    console.log('Cockpit Theme:', this.getCockpitTheme());
   },
   methods: {
     toggleDetails(containerId) {
