@@ -43,7 +43,10 @@
             <i class="fas fa-layer-group pf-v5-u-mr-sm"></i>
             {{ $t('images') }}
             <span class="pf-v5-c-badge pf-m-read pf-v5-u-ml-sm">
-              {{ images?.length || 0 }}
+              {{ filteredImages?.length || 0 }}
+            </span>
+            <span v-if="searchText && filteredImages?.length !== images?.length" class="pf-v5-c-badge pf-m-unread pf-v5-u-ml-xs">
+              / {{ images?.length || 0 }}
             </span>
           </h2>
         </div>
@@ -51,12 +54,14 @@
         <div class="pf-v5-c-card__body" style="padding: 0;">
           <ImageTable
             v-if="images && cockpitService"
-            :images="images"
+            :images="filteredImages"
             :loading="loading"
             :cockpit-service="cockpitService"
+            :search-text="searchText"
             @image-updated="handleImageUpdate"
             @error="handleError"
             @success="handleSuccess"
+            @search-results="handleSearchResults"
           />
           
           <div v-else-if="!cockpitService" class="pf-v5-c-empty-state pf-v5-u-p-lg">
@@ -82,7 +87,13 @@ export default {
   components: {
     ImageTable
   },
-  emits: ['updated'],
+  props: {
+    searchText: {
+      type: String,
+      default: ''
+    }
+  },
+  emits: ['updated', 'search-results'],
   data() {
     return {
       images: [],
@@ -90,6 +101,34 @@ export default {
       error: null,
       successMessage: null,
       cockpitService: null
+    }
+  },
+  computed: {
+    filteredImages() {
+      if (!this.images || !Array.isArray(this.images)) {
+        return []
+      }
+      
+      if (!this.searchText || !this.searchText.trim()) {
+        return this.images
+      }
+      
+      const searchTerm = this.searchText.toLowerCase().trim()
+      
+      return this.images.filter(image => {
+        return image.name?.toLowerCase().includes(searchTerm) ||
+               image.created?.toLowerCase().includes(searchTerm) ||
+               image.size?.toLowerCase().includes(searchTerm)
+      })
+    }
+  },
+  watch: {
+    filteredImages: {
+      handler(newFilteredImages) {
+        // Emit search results count
+        this.$emit('search-results', newFilteredImages?.length || 0)
+      },
+      immediate: true
     }
   },
   async mounted() {
@@ -140,6 +179,11 @@ export default {
       
       // Notify parent
       this.$emit('updated')
+    },
+
+    handleSearchResults(count) {
+      // Forward search results from table to parent
+      this.$emit('search-results', count)
     },
 
     handleError(errorMessage) {
@@ -197,6 +241,12 @@ export default {
   background-color: rgba(14, 165, 233, 0.2);
   color: #60a5fa;
   border: 1px solid #0ea5e9;
+}
+
+.pf-theme-dark .pf-v5-c-badge.pf-m-blue {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid #3b82f6;
 }
 
 /* Dark Theme Alert Toasts */
@@ -304,6 +354,15 @@ export default {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Badge styling for search results */
+.pf-v5-c-badge.pf-m-blue {
+  background-color: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+  border: 1px solid #3b82f6;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 /* Mobile responsive */

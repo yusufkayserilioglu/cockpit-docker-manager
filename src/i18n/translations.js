@@ -216,6 +216,16 @@ export const translations = {
     imageOperationSuccess: 'Image operation completed successfully',
     cockpitEnvironmentNotFound: 'Cockpit.js environment not found. Try refreshing the page.',
 
+    // SearchBar  
+    total: 'total',
+    noSearchResults: 'No search results',
+    searchTermNotFound: 'search term found no results',
+    clearSearch: 'Clear search',
+    searchPlaceholder: 'Search Containers and Images...',
+    resultsFound: 'results found',
+    noresultsFound: 'no results found',
+    noResultsFound: 'No results found'
+
   },
   
 tr: {
@@ -435,6 +445,18 @@ tr: {
   imagesLoadError: 'İmajlar yüklenirken hata oluştu',
   imageOperationSuccess: 'İmaj işlemi başarıyla tamamlandı',
   cockpitEnvironmentNotFound: 'Cockpit.js ortamı bulunamadı. Sayfayı yenilemeyi deneyin.',
+  
+  //SearchBar
+  total: 'toplam',
+  noSearchResults: 'Arama sonucu bulunamadı',
+  searchTermNotFound: 'arama terimi için sonuç bulunamadı',
+  clearSearch: 'Aramayı temizle',
+  searchPlaceholder: 'Konteyner ve İmajları ara...',
+  resultsFound: 'sonuç bulundu',
+  noresultsFound: 'sonuç bulunamadı',
+  noResultsFound: 'Sonuç bulunamadı'
+
+
 }
 
 }

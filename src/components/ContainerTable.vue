@@ -27,7 +27,7 @@
       <tbody role="rowgroup">
         <template v-for="container in (containers || [])" :key="container.id || container.name">
           <!-- Ana container satırı -->
-          <tr role="row">
+          <tr role="row" :class="{ 'search-highlight': isSearchMatch(container) }">
             <td role="gridcell" class="pf-v5-c-table__td pf-v5-c-table__toggle">
               <button
                 class="pf-v5-c-button pf-m-plain"
@@ -41,13 +41,13 @@
               </button>
             </td>
             <td role="gridcell" class="pf-v5-c-table__td">
-              <strong>{{ container.name }}</strong>
+              <strong v-html="highlightSearchTerm(container.name)"></strong>
             </td>
             <td role="gridcell" class="pf-v5-c-table__td">
-              <span>{{ container.image }}</span>
+              <span v-html="highlightSearchTerm(container.image)"></span>
             </td>
             <td role="gridcell" class="pf-v5-c-table__td command-column">
-              <span :title="container.command">{{ truncateCommand(container.command) }}</span>
+              <span :title="container.command" v-html="highlightSearchTerm(truncateCommand(container.command))"></span>
             </td>
             <td role="gridcell" class="pf-v5-c-table__td state-column">
               <span 
@@ -55,7 +55,7 @@
                 :class="getStateLabelClass(container.state)"
               >
                 <span class="pf-v5-c-label__content">
-                  <span class="pf-v5-c-label__text">{{ container.state }}</span>
+                  <span class="pf-v5-c-label__text" v-html="highlightSearchTerm(container.state)"></span>
                 </span>
               </span>
             </td>
@@ -125,9 +125,16 @@
     <div v-if="!loading && (!containers || containers.length === 0)" class="pf-v5-c-empty-state">
       <div class="pf-v5-c-empty-state__content">
         <i class="fas fa-cube pf-v5-c-empty-state__icon" aria-hidden="true"></i>
-        <h2 class="pf-v5-c-title pf-m-lg">{{ $t('noContainersFound') }}</h2>
+        <h2 class="pf-v5-c-title pf-m-lg">
+          {{ searchText ? $t('noSearchResults') : $t('noContainersFound') }}
+        </h2>
         <div class="pf-v5-c-empty-state__body">
-          {{ $t('createContainersMessage') }}
+          <span v-if="searchText">
+            <strong>"{{ searchText }}"</strong> {{ $t('searchTermNotFound') }}
+          </span>
+          <span v-else>
+            {{ $t('createContainersMessage') }}
+          </span>
         </div>
       </div>
     </div>
@@ -164,9 +171,13 @@ export default {
     cockpitService: {
       type: Object,
       required: true
+    },
+    searchText: {
+      type: String,
+      default: ''
     }
   },
-  emits: ['container-updated', 'error', 'success'],
+  emits: ['container-updated', 'error', 'success', 'search-results'],
   data() {
     return {
       openDetails: {},
@@ -204,6 +215,9 @@ export default {
           
           this.openDetails = newOpenDetails
         }
+
+        // Emit search results count
+        this.$emit('search-results', newContainers?.length || 0)
       },
       immediate: true
     }
@@ -211,6 +225,30 @@ export default {
   mounted() {
   },
   methods: {
+    isSearchMatch(container) {
+      if (!this.searchText) return false
+      
+      const searchTerm = this.searchText.toLowerCase().trim()
+      return container.name?.toLowerCase().includes(searchTerm) ||
+             container.image?.toLowerCase().includes(searchTerm) ||
+             container.command?.toLowerCase().includes(searchTerm) ||
+             container.state?.toLowerCase().includes(searchTerm)
+    },
+
+    highlightSearchTerm(text) {
+      if (!this.searchText || !text) return text
+      
+      const searchTerm = this.searchText.trim()
+      if (!searchTerm) return text
+      
+      const regex = new RegExp(`(${this.escapeRegExp(searchTerm)})`, 'gi')
+      return text.replace(regex, '<mark class="search-highlight-text">$1</mark>')
+    },
+
+    escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    },
+
     toggleDetails(containerId) {
       // Save scroll position
       this.savedScrollY = window.scrollY
@@ -357,6 +395,19 @@ export default {
   background-color: rgba(255, 255, 255, 0.05);
 }
 
+/* Dark Theme Search Highlight */
+.pf-theme-dark .search-highlight-text {
+  background-color: rgba(255, 193, 7, 0.3);
+  color: #ffc107;
+  border-radius: 2px;
+  padding: 1px 2px;
+}
+
+.pf-theme-dark .search-highlight {
+  background-color: rgba(14, 165, 233, 0.1);
+  border-left: 3px solid #0ea5e9;
+}
+
 /* Dark Theme Detail Row */
 .pf-theme-dark .detail-row {
   background-color: rgba(255, 255, 255, 0.02) !important;
@@ -494,6 +545,18 @@ export default {
   color: var(--app-text-secondary, #b0b0b0);
 }
 
+.pf-theme-dark .pf-v5-c-empty-state__secondary {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-link {
+  color: #60a5fa;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-link:hover {
+  color: #93c5fd;
+}
+
 .pf-theme-dark .fa-cube {
   color: #06b6d4;
 }
@@ -519,12 +582,26 @@ export default {
 </style>
 
 <style scoped>
-  .command-column {
+.command-column {
   width: 40%;
 }
 
 .state-column {
   width: 100px;
+}
+
+/* Search highlighting */
+.search-highlight {
+  background-color: rgba(66, 165, 245, 0.1);
+  border-left: 3px solid #42a5f5;
+}
+
+.search-highlight-text {
+  background-color: rgba(255, 193, 7, 0.4);
+  color: #e65100;
+  font-weight: 600;
+  border-radius: 2px;
+  padding: 1px 2px;
 }
 
 /* Control all scroll movements */
@@ -728,6 +805,24 @@ body {
   text-align: center;
   max-width: 400px;
   margin: 0 auto;
+}
+
+.pf-v5-c-empty-state__secondary {
+  margin-top: 1rem;
+}
+
+.pf-v5-c-button.pf-m-link {
+  color: #0066cc;
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+}
+
+.pf-v5-c-button.pf-m-link:hover {
+  background-color: rgba(0, 102, 204, 0.1);
+  color: #0052a3;
 }
 
 /* Table responsive */

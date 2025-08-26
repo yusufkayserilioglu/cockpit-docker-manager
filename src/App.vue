@@ -9,6 +9,12 @@
             
             <!-- Right side: Global refresh button and last update -->
             <div class="pf-v5-l-flex pf-v5-m-align-items-center pf-v5-m-gap-sm pf-v5-u-ml-auto">
+                              <!-- Search Bar -->
+            <SearchBar 
+              v-model="searchText"
+              :results-count="searchResultsCount"
+            />
+              
               <button 
                 class="pf-v5-c-button pf-m-primary" 
                 type="button" 
@@ -25,6 +31,7 @@
           </div>
         </div>
       </section>
+
 
       <!-- Success Alert - Global -->
       <div v-if="successMessage" class="alert-toast pf-v5-c-alert pf-m-success">
@@ -48,12 +55,16 @@
         <ContainerManager 
           ref="containerManager" 
           :hide-refresh-button="true"
+          :search-text="searchText"
           @updated="handleContainerUpdate"
+          @search-results="handleContainerSearchResults"
         />
         <ImageManager 
           ref="imageManager" 
           :hide-refresh-button="true"
+          :search-text="searchText"
           @updated="handleImageUpdate"
+          @search-results="handleImageSearchResults"
         />
       </div>
 
@@ -64,12 +75,14 @@
 <script>
 import ContainerManager from './views/ContainerManager.vue'
 import ImageManager from './views/ImageManager.vue'
+import SearchBar from './components/SearchBar.vue'
 
 export default {
   name: 'App',
   components: {
     ContainerManager,
-    ImageManager
+    ImageManager,
+    SearchBar
   },
   // Dil değişikliklerini engelle
   watch: {
@@ -97,7 +110,10 @@ export default {
       themeInitialized: false,
       // Tema izleme
       mediaQueryWatcher: null,
-      handleStorageThemeChangeBound: null
+      handleStorageThemeChangeBound: null,
+      // Arama işlevselliği
+      searchText: '',
+      searchResultsCount: { containers: 0, images: 0 }
     }
   },
   // Child component'lere tema ve dil bilgisini sağla
@@ -426,6 +442,15 @@ export default {
 
     handleImageUpdate() {
       this.lastUpdateTime = new Date()
+    },
+
+    // Arama sonuçları sayaçları
+    handleContainerSearchResults(count) {
+      this.searchResultsCount = { ...this.searchResultsCount, containers: count }
+    },
+
+    handleImageSearchResults(count) {
+      this.searchResultsCount = { ...this.searchResultsCount, images: count }
     },
 
     clearSuccess() {

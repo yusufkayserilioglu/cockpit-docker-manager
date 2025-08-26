@@ -26,7 +26,7 @@
       <tbody role="rowgroup">
         <template v-for="image in (images || [])" :key="image.id || image.name">
           <!-- Main image row -->
-          <tr role="row">
+          <tr role="row" :class="{ 'search-highlight': isSearchMatch(image) }">
             <td role="gridcell" class="pf-v5-c-table__td pf-v5-c-table__toggle">
               <button
                 class="pf-v5-c-button pf-m-plain"
@@ -40,13 +40,13 @@
               </button>
             </td>
             <td role="gridcell" class="pf-v5-c-table__td">
-              <strong>{{ image.name }}</strong>
+              <strong v-html="highlightSearchTerm(image.name)"></strong>
             </td>
             <td role="gridcell" class="pf-v5-c-table__td">
-              <span>{{ image.created }}</span>
+              <span v-html="highlightSearchTerm(image.created)"></span>
             </td>
             <td role="gridcell" class="pf-v5-c-table__td size-column">
-              <span>{{ image.size }}</span>
+              <span v-html="highlightSearchTerm(image.size)"></span>
             </td>
             <td role="gridcell" class="pf-v5-c-table__td">
               <div class="action-buttons">
@@ -93,9 +93,16 @@
     <div v-if="!loading && (!images || images.length === 0)" class="pf-v5-c-empty-state">
       <div class="pf-v5-c-empty-state__content">
         <i class="fas fa-layer-group pf-v5-c-empty-state__icon" aria-hidden="true"></i>
-        <h2 class="pf-v5-c-title pf-m-lg">{{ $t('noImagesFound') }}</h2>
+        <h2 class="pf-v5-c-title pf-m-lg">
+          {{ searchText ? $t('noSearchResults') : $t('noImagesFound') }}
+        </h2>
         <div class="pf-v5-c-empty-state__body">
-          {{ $t('createImagesMessage') }}
+          <span v-if="searchText">
+            <strong>"{{ searchText }}"</strong> {{ $t('searchTermNotFound') }}
+          </span>
+          <span v-else>
+            {{ $t('createImagesMessage') }}
+          </span>
         </div>
       </div>
     </div>
@@ -136,9 +143,13 @@ export default {
     cockpitService: {
       type: Object,
       required: true
+    },
+    searchText: {
+      type: String,
+      default: ''
     }
   },
-  emits: ['image-updated', 'error', 'success'],
+  emits: ['image-updated', 'error', 'success', 'search-results'],
   data() {
     return {
       openDetails: {},
@@ -179,11 +190,37 @@ export default {
           
           this.openDetails = newOpenDetails
         }
+
+        // Emit search results count
+        this.$emit('search-results', newImages?.length || 0)
       },
       immediate: true
     }
   },
   methods: {
+    isSearchMatch(image) {
+      if (!this.searchText) return false
+      
+      const searchTerm = this.searchText.toLowerCase().trim()
+      return image.name?.toLowerCase().includes(searchTerm) ||
+             image.created?.toLowerCase().includes(searchTerm) ||
+             image.size?.toLowerCase().includes(searchTerm)
+    },
+
+    highlightSearchTerm(text) {
+      if (!this.searchText || !text) return text
+      
+      const searchTerm = this.searchText.trim()
+      if (!searchTerm) return text
+      
+      const regex = new RegExp(`(${this.escapeRegExp(searchTerm)})`, 'gi')
+      return text.replace(regex, '<mark class="search-highlight-text">$1</mark>')
+    },
+
+    escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    },
+
     toggleDetails(imageId) {
       // Save scroll position
       this.savedScrollY = window.scrollY
@@ -294,6 +331,32 @@ export default {
 .pf-theme-dark .fa-layer-group {
   color: #06b6d4;
 }
+
+/* Dark Theme Search Highlight */
+.pf-theme-dark .search-highlight-text {
+  background-color: rgba(255, 193, 7, 0.3);
+  color: #ffc107;
+  border-radius: 2px;
+  padding: 1px 2px;
+}
+
+.pf-theme-dark .search-highlight {
+  background-color: rgba(14, 165, 233, 0.1);
+  border-left: 3px solid #0ea5e9;
+}
+
+/* Dark Theme Empty State Secondary */
+.pf-theme-dark .pf-v5-c-empty-state__secondary {
+  color: var(--app-text-secondary, #b0b0b0);
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-link {
+  color: #60a5fa;
+}
+
+.pf-theme-dark .pf-v5-c-button.pf-m-link:hover {
+  color: #93c5fd;
+}
 </style>
 
 <style scoped>
@@ -327,6 +390,20 @@ body {
 .pf-v5-c-table tbody tr {
   border-bottom: 2px solid #dee2e6;
   background-color: white;
+}
+
+/* Search highlighting */
+.search-highlight {
+  background-color: rgba(66, 165, 245, 0.1);
+  border-left: 3px solid #42a5f5;
+}
+
+.search-highlight-text {
+  background-color: rgba(255, 193, 7, 0.4);
+  color: #e65100;
+  font-weight: 600;
+  border-radius: 2px;
+  padding: 1px 2px;
 }
 
 /* Dark theme override */
@@ -392,12 +469,21 @@ body {
 .action-buttons {
   display: flex;
   gap: 0.25rem;
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 .action-buttons .pf-v5-c-button {
   min-width: 5rem;
   padding: 0.25rem 0.5rem;
+}
+
+.pf-v5-c-table__td:last-child {
+  text-align: center;
+}
+
+/* Actions sütunu başlığını da sağa yasla */
+.pf-v5-c-table__th:last-child {
+  text-align: center;
 }
 
 /* Prevent page jumps */
@@ -486,6 +572,24 @@ body {
   text-align: center;
   max-width: 400px;
   margin: 0 auto;
+}
+
+.pf-v5-c-empty-state__secondary {
+  margin-top: 1rem;
+}
+
+.pf-v5-c-button.pf-m-link {
+  color: #0066cc;
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+}
+
+.pf-v5-c-button.pf-m-link:hover {
+  background-color: rgba(0, 102, 204, 0.1);
+  color: #0052a3;
 }
 
 /* Table responsive */
