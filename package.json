@@ -9,9 +9,11 @@
   },
   "dependencies": {
     "@patternfly/patternfly": "^5.3.1",
+    "chart.js": "^4.5.0",
     "cockpit": "^0.1.1",
     "i18n": "^0.15.1",
     "vue": "^3.3.0",
+    "vue-chartjs": "^5.3.2",
     "vue-i18n": "^9.14.5"
   },
   "devDependencies": {

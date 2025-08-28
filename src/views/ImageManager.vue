@@ -36,7 +36,7 @@
     </div>
 
     <!-- Images Section -->
-    <section class="pf-v5-c-page__main-section">
+    <section>
       <div class="pf-v5-c-card">
         <div class="pf-v5-c-card__title">
           <h2 class="pf-v5-c-title pf-m-xl">

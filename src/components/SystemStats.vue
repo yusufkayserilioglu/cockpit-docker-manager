@@ -1,59 +1,29 @@
 <template>
-  <section class="system-stats">
-    <div class="stats-container">
-      <!-- CPU Usage -->
-      <div class="stat-item">
-        <div class="stat-icon">
-          <i class="fas fa-microchip"></i>
+  <section>
+    <!-- Simple Charts -->
+      <div class="chart-grid">
+        <!-- CPU Chart -->
+        <div class="chart-item">
+          <div class="chart-title">{{ $t('cpuusage') }}</div>
+          <div class="chart-current-value">{{ stats.totalCpuPercent }}%</div>
+          <div class="chart-wrapper">
+            <canvas ref="cpuCanvas" width="700" height="120"></canvas>
+          </div>
         </div>
-        <div class="stat-content">
-          <div class="stat-label">{{ $t('totalCpuUsage') }}</div>
-          <div class="stat-value">{{ stats.totalCpuPercent }}%</div>
-          <div class="stat-bar">
-            <div class="stat-fill cpu-fill" :style="{ width: Math.min(stats.totalCpuPercent, 100) + '%' }"></div>
+
+        <!-- Memory Chart -->
+        <div class="chart-item">
+          <div class="chart-title">{{ $t('memoryusage') }}</div>
+          <div class="chart-current-value">
+            {{ stats.totalMemoryPercent + '%' + ' ' }}
+            <span class="chart-current-sub">{{ formatBytes(stats.totalMemoryUsed) }} / {{ formatBytes(stats.totalMemoryLimit) }}</span>
+          </div>
+
+          <div class="chart-wrapper">
+            <canvas ref="memoryCanvas" width="700" height="120"></canvas>
           </div>
         </div>
       </div>
-
-      <!-- Memory Usage -->
-      <div class="stat-item">
-        <div class="stat-icon">
-          <i class="fas fa-memory"></i>
-        </div>
-        <div class="stat-content">
-          <div class="stat-label">{{ $t('totalMemoryUsage') }}</div>
-          <div class="stat-value">{{ stats.totalMemoryPercent }}%</div>
-          <div class="stat-sub">{{ formatBytes(stats.totalMemoryUsed) }} / {{ formatBytes(stats.totalMemoryLimit) }}</div>
-          <div class="stat-bar">
-            <div class="stat-fill memory-fill" :style="{ width: Math.min(stats.totalMemoryPercent, 100) + '%' }"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Network I/O -->
-      <div class="stat-item">
-        <div class="stat-icon">
-          <i class="fas fa-network-wired"></i>
-        </div>
-        <div class="stat-content">
-          <div class="stat-label">{{ $t('totalNetworkIO') }}</div>
-          <div class="stat-value">{{ formatBytes(stats.totalNetworkRx + stats.totalNetworkTx) }}</div>
-          <div class="stat-sub">↓ {{ formatBytes(stats.totalNetworkRx) }} ↑ {{ formatBytes(stats.totalNetworkTx) }}</div>
-        </div>
-      </div>
-
-      <!-- Disk I/O -->
-      <div class="stat-item">
-        <div class="stat-icon">
-          <i class="fas fa-hdd"></i>
-        </div>
-        <div class="stat-content">
-          <div class="stat-label">{{ $t('totalDiskIO') }}</div>
-          <div class="stat-value">{{ formatBytes(stats.totalBlockRead + stats.totalBlockWrite) }}</div>
-          <div class="stat-sub">R {{ formatBytes(stats.totalBlockRead) }} W {{ formatBytes(stats.totalBlockWrite) }}</div>
-        </div>
-      </div>
-    </div>
   </section>
 </template>
 
@@ -62,8 +32,11 @@ import { CockpitService } from '@/services/cockpitService.js'
 
 export default {
   name: 'SystemStats',
+  inject: ['getCockpitTheme', 'onThemeChange'],
+
   data() {
     return {
+      currentTheme: 'light', // tema bilgisini tut
       stats: {
         totalCpuPercent: 0,
         totalMemoryUsed: 0,
@@ -75,49 +48,221 @@ export default {
         totalBlockWrite: 0,
         containerCount: 0
       },
-      loading: false,
       cockpitService: null,
-      updateInterval: null
+      updateInterval: null,
+      cpuData: [],
+      memoryData: [],
+      timeLabels: [],
+      maxDataPoints: 100000
     }
   },
   async mounted() {
-    try {
-      this.cockpitService = new CockpitService()
-      await this.loadStats()
-      this.startAutoUpdate()
-    } catch (error) {
-      console.error('SystemStats init error:', error)
+    this.cockpitService = new CockpitService()
+    await this.loadStats()
+    this.initSimpleCharts()
+    this.startAutoUpdate()
+     if (this.onThemeChange) {
+      this.onThemeChange((theme) => {
+        this.currentTheme = theme
+        this.drawCpuChart()
+        this.drawMemoryChart()
+      })
+    }
+    // İlk tema bilgisini al
+    if (this.getCockpitTheme) {
+      this.currentTheme = this.getCockpitTheme()
     }
   },
   beforeUnmount() {
-    this.stopAutoUpdate()
+    if (this.updateInterval) {
+      clearInterval(this.updateInterval)
+    }
   },
   methods: {
     async loadStats() {
       if (!this.cockpitService) return
 
-      this.loading = true
       try {
         const systemStats = await this.cockpitService.getSystemStats()
         this.stats = systemStats
       } catch (error) {
         console.error('Stats load error:', error)
-      } finally {
-        this.loading = false
       }
+    },
+
+    initSimpleCharts() {
+      this.cpuData = []
+      this.memoryData = []
+      this.timeLabels = []
+      
+      // Draw initial empty charts
+      this.drawCpuChart()
+      this.drawMemoryChart()
+    },
+
+    drawCpuChart() {
+      const canvas = this.$refs.cpuCanvas
+      if (!canvas) return
+      
+      const ctx = canvas.getContext('2d')
+      const width = canvas.width
+      const height = canvas.height
+      
+      // Clear canvas
+      ctx.clearRect(0, 0, width, height)
+      
+      // Draw background
+      ctx.fillStyle = this.currentTheme === 'dark'
+        ? 'rgba(255, 255, 255, 0.05)'
+        : '#ffffff'
+      ctx.fillRect(0, 0, width, height)
+      
+      // Draw grid
+      ctx.strokeStyle =  this.currentTheme === 'dark'
+      ? '#636363'
+      : '#e9ecef'
+      ctx.lineWidth = 1
+      
+      // Horizontal grid lines
+      for (let i = 0; i <= 4; i++) {
+        const y = (height - 40) * i / 4 + 20
+        ctx.beginPath()
+        ctx.moveTo(40, y)
+        ctx.lineTo(width - 20, y)
+        ctx.stroke()
+      }
+      
+      // Y-axis labels
+      ctx.fillStyle = this.currentTheme === 'dark'
+      ? '#88939E'
+      : '#6c757d'
+      ctx.font = '12px Arial'
+      ctx.textAlign = 'right'
+      for (let i = 0; i <= 4; i++) {
+        const value = 100 - (i * 25)
+        const y = (height - 40) * i / 4 + 25
+        ctx.fillText(value + '%', 35, y)
+      }
+      
+      // Draw data line
+      if (this.cpuData.length > 1) {
+        ctx.strokeStyle =  this.currentTheme === 'dark'
+        ? '#84B0F5'
+        : '#3b82f6'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        
+        for (let i = 0; i < this.cpuData.length; i++) {
+          const x = 40 + (width - 60) * i / Math.max(1, this.cpuData.length - 1)
+          const y = height - 20 - (this.cpuData[i] / 100) * (height - 40)
+          
+          if (i === 0) {
+            ctx.moveTo(x, y)
+          } else {
+            ctx.lineTo(x, y)
+          }
+        }
+        ctx.stroke()
+        
+      }
+    },
+
+    drawMemoryChart() {
+      const canvas = this.$refs.memoryCanvas
+      if (!canvas) return
+      
+      const ctx = canvas.getContext('2d')
+      const width = canvas.width
+      const height = canvas.height
+      
+      // Clear canvas
+      ctx.clearRect(0, 0, width, height)
+      
+      // Draw background
+      ctx.fillStyle = this.currentTheme === 'dark'
+        ? 'rgba(255, 255, 255, 0.05)'
+        : '#ffffff'
+      ctx.fillRect(0, 0, width, height)
+      
+      // Draw grid
+      ctx.strokeStyle =  this.currentTheme === 'dark'
+      ? '#636363'
+      : '#e9ecef'
+      ctx.lineWidth = 1
+      
+      // Horizontal grid lines
+      for (let i = 0; i <= 4; i++) {
+        const y = (height - 40) * i / 4 + 20
+        ctx.beginPath()
+        ctx.moveTo(40, y)
+        ctx.lineTo(width - 20, y)
+        ctx.stroke()
+      }
+      
+      // Y-axis labels
+      ctx.fillStyle = this.currentTheme === 'dark'
+      ? '#88939E'
+      : '#6c757d'
+      ctx.font = '12px Arial'
+      ctx.textAlign = 'right'
+      for (let i = 0; i <= 4; i++) {
+        const value = 100 - (i * 25)
+        const y = (height - 40) * i / 4 + 25
+        ctx.fillText(value + '%', 35, y)
+      }
+      
+      // Draw data line
+      if (this.memoryData.length > 1) {
+        ctx.strokeStyle =  this.currentTheme === 'dark'
+        ? '#2AC994'
+        : '#10b981'        
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        
+        for (let i = 0; i < this.memoryData.length; i++) {
+          const x = 40 + (width - 60) * i / Math.max(1, this.memoryData.length - 1)
+          const y = height - 20 - (this.memoryData[i] / 100) * (height - 40)
+          
+          if (i === 0) {
+            ctx.moveTo(x, y)
+          } else {
+            ctx.lineTo(x, y)
+          }
+        }
+        ctx.stroke()
+        
+      }
+    },
+
+    updateCharts() {
+      const now = new Date().toLocaleTimeString('en-US', { 
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+
+      // Add new data points
+      this.cpuData.push(this.stats.totalCpuPercent || 0)
+      this.memoryData.push(this.stats.totalMemoryPercent || 0)
+      this.timeLabels.push(now)
+
+      // Keep only last N data points
+      if (this.cpuData.length > this.maxDataPoints) {
+        this.cpuData.shift()
+        this.memoryData.shift()
+        this.timeLabels.shift()
+      }
+
+      // Redraw charts
+      this.drawCpuChart()
+      this.drawMemoryChart()
     },
 
     startAutoUpdate() {
-      this.updateInterval = setInterval(() => {
-        this.loadStats()
-      }, 5000) // 5 saniyede bir
-    },
-
-    stopAutoUpdate() {
-      if (this.updateInterval) {
-        clearInterval(this.updateInterval)
-        this.updateInterval = null
-      }
+      this.updateInterval = setInterval(async () => {
+        await this.loadStats()
+        this.updateCharts()
+      }, 1000) // 1 seconds
     },
 
     formatBytes(bytes) {
@@ -133,33 +278,8 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 /* Dark Theme SystemStats */
-.pf-theme-dark .system-stats {
-  background-color: var(--app-surface-color, #2d2d2d);
-  border-color: var(--app-border-color, #4a4a4a);
-}
-
-.pf-theme-dark .stat-item {
-  background-color: rgba(255, 255, 255, 0.03);
-  border-color: var(--app-border-color, #4a4a4a);
-}
-
-.pf-theme-dark .stat-label {
-  color: var(--app-text-secondary, #b0b0b0);
-}
-
-.pf-theme-dark .stat-value {
-  color: var(--app-text-color, #f0f0f0);
-}
-
-.pf-theme-dark .stat-sub {
-  color: var(--app-text-secondary, #b0b0b0);
-}
-
-.pf-theme-dark .stat-bar {
-  background-color: rgba(255, 255, 255, 0.1);
-}
 
 .pf-theme-dark .cpu-fill {
   background-color: #3b82f6;
@@ -169,100 +289,30 @@ export default {
   background-color: #10b981;
 }
 
-.pf-theme-dark .fa-microchip {
-  color: #3b82f6;
-}
-
 .pf-theme-dark .fa-memory {
   color: #10b981;
 }
 
-.pf-theme-dark .fa-network-wired {
-  color: #8b5cf6;
+
+.pf-theme-dark .chart-item {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--app-border-color, #4a4a4a);
 }
 
-.pf-theme-dark .fa-hdd {
-  color: #f59e0b;
+.pf-theme-dark .chart-title {
+  color: var(--app-text-secondary, #b0b0b0);
 }
 
-.pf-theme-dark .fa-cube {
-  color: #06b6d4;
+.pf-theme-dark .chart-current-value {
+  color: var(--app-text-color, #f0f0f0);
+}
+
+.pf-theme-dark .chart-current-sub {
+  color: var(--app-text-secondary, #b0b0b0);
 }
 </style>
 
 <style scoped>
-.system-stats {
-  background-color: #f8f9fa;
-  border: 1px solid #e9ecef;
-  border-radius: 6px;
-  padding: 0.75rem;
-}
-
-.stats-container {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.stat-item {
-  display: flex;
-  align-items: center;
-  background-color: white;
-  border: 1px solid #e9ecef;
-  border-radius: 4px;
-  padding: 0.5rem;
-  min-width: 140px;
-  flex: 1;
-}
-
-.stat-icon {
-  margin-right: 0.5rem;
-  font-size: 1.2rem;
-  width: 20px;
-  text-align: center;
-}
-
-.stat-content {
-  flex: 1;
-}
-
-.stat-label {
-  font-size: 0.75rem;
-  color: #6c757d;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.stat-value {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #212529;
-  line-height: 1.2;
-}
-
-.stat-sub {
-  font-size: 0.7rem;
-  color: #6c757d;
-  line-height: 1;
-}
-
-.stat-bar {
-  width: 100%;
-  height: 3px;
-  background-color: #e9ecef;
-  border-radius: 2px;
-  margin-top: 0.25rem;
-  overflow: hidden;
-}
-
-.stat-fill {
-  height: 100%;
-  transition: width 0.3s ease;
-  border-radius: 2px;
-}
-
 .cpu-fill {
   background-color: #0066cc;
 }
@@ -271,9 +321,53 @@ export default {
   background-color: #28a745;
 }
 
-.loading-item {
-  border-color: #0066cc;
-  background-color: rgba(0, 102, 204, 0.05);
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1rem;
+}
+
+.chart-item {
+  background-color: #ffffff;
+  border: 1px solid #efe9e9;
+  margin-left: 1.2rem;
+  margin-right: 1.2rem;
+}
+
+.chart-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6c757d;
+  text-align: center;
+  margin-bottom: 0.15rem;
+  margin-top: 0.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.chart-current-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #212529;
+  text-align: center;
+}
+
+.chart-current-sub {
+  font-size: 0.7rem;
+  color: #6c757d;
+  text-align: center;
+}
+
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+canvas {
+  max-width: 100%;
+  height: auto;
 }
 
 /* Icons */
@@ -293,43 +387,24 @@ export default {
   color: #fd7e14;
 }
 
-.fa-cube {
-  color: #20c997;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
-  .stats-container {
+  .chart-grid {
+    grid-template-columns: 1fr;
     gap: 0.5rem;
   }
 
-  .stat-item {
-    min-width: 120px;
-    padding: 0.375rem;
-  }
-
-  .stat-icon {
-    font-size: 1rem;
-    margin-right: 0.375rem;
-  }
-
-  .stat-value {
-    font-size: 0.8rem;
-  }
-
-  .stat-sub {
-    font-size: 0.65rem;
+  canvas {
+    width: 300px;
+    height: 120px;
   }
 }
 
 @media (max-width: 480px) {
-  .stats-container {
-    flex-direction: column;
-  }
 
-  .stat-item {
-    width: 100%;
-    min-width: unset;
+  canvas {
+    width: 280px;
+    height: 100px;
   }
 }
 </style>

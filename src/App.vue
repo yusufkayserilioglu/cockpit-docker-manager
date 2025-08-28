@@ -6,21 +6,14 @@
           <div class="pf-v5-l-flex pf-v5-m-align-items-center pf-v5-u-w-100">
             <!-- Left side: Title -->
             <h1 class="pf-v5-c-title pf-v5-u-mb-0">{{ $t('dockerManagement') }}</h1>
-            
+
             <!-- Right side: Global refresh button and last update -->
             <div class="pf-v5-l-flex pf-v5-m-align-items-center pf-v5-m-gap-sm pf-v5-u-ml-auto">
-                              <!-- Search Bar -->
-            <SearchBar 
-              v-model="searchText"
-              :results-count="searchResultsCount"
-            />
-              
-              <button 
-                class="pf-v5-c-button pf-m-primary" 
-                type="button" 
-                @click.prevent="handleRefresh" 
-                :disabled="globalLoading"
-              >
+              <!-- Search Bar -->
+              <SearchBar v-model="searchText" :results-count="searchResultsCount" />
+
+              <button class="pf-v5-c-button pf-m-primary" type="button" @click.prevent="handleRefresh"
+                :disabled="globalLoading">
                 <i class="fas fa-sync-alt pf-v5-u-mr-xs" :class="{ 'fa-spin': globalLoading }"></i>
                 {{ $t('refreshAll') }}
               </button>
@@ -53,25 +46,18 @@
 
 
       <!-- System Stats -->
-      <div class="pf-v5-c-page__main-section pf-v5-u-pb-0 pf-v5-u-mb-0">
+      <div>
         <SystemStats />
       </div>
 
       <div class="pf-v5-c-page__main-section pf-v5-u-mt-0">
-        <ContainerManager 
-          ref="containerManager" 
-          :hide-refresh-button="true"
-          :search-text="searchText"
-          @updated="handleContainerUpdate"
-          @search-results="handleContainerSearchResults"
-        />
-        <ImageManager 
-          ref="imageManager" 
-          :hide-refresh-button="true"
-          :search-text="searchText"
-          @updated="handleImageUpdate"
-          @search-results="handleImageSearchResults"
-        />
+        <ContainerManager ref="containerManager" :hide-refresh-button="true" :search-text="searchText"
+          @updated="handleContainerUpdate" @search-results="handleContainerSearchResults" />
+      </div>
+
+      <div class="pf-v5-c-page__main-section pf-v5-u-mt-0">
+        <ImageManager ref="imageManager" :hide-refresh-button="true" :search-text="searchText"
+          @updated="handleImageUpdate" @search-results="handleImageSearchResults" />
       </div>
 
     </main>
@@ -147,7 +133,7 @@ export default {
             return language;
           }
         }
-        
+
         // Parent document kontrolü
         try {
           const cockpitFrame = parent.document || document;
@@ -159,17 +145,17 @@ export default {
         } catch (e) {
           // Parent access error - ignore
         }
-        
+
         // LocalStorage kontrolü
         const storedLang = localStorage.getItem('app-language');
         if (storedLang && storedLang.length >= 2) {
           return storedLang;
         }
-        
+
         // Browser dili
         const browserLang = navigator.language || navigator.userLanguage;
         return browserLang.split('-')[0].toLowerCase();
-        
+
       } catch (error) {
         return 'en'; // Güvenli fallback
       }
@@ -179,19 +165,19 @@ export default {
     getCockpitTheme() {
       try {
         const shellStyle = localStorage.getItem('shell:style');
-        
+
         if (shellStyle) {
           try {
             const styleConfig = JSON.parse(shellStyle);
-            
+
             if (styleConfig.theme === 'dark' || styleConfig.theme === 'light') {
               return styleConfig.theme;
             }
-            
+
             if (styleConfig.appearance?.theme === 'dark' || styleConfig.appearance?.theme === 'light') {
               return styleConfig.appearance.theme;
             }
-            
+
             if (styleConfig.colorScheme === 'dark' || styleConfig.colorScheme === 'light') {
               return styleConfig.colorScheme;
             }
@@ -202,8 +188,8 @@ export default {
 
         try {
           const cockpitFrame = parent.document || document;
-          if (cockpitFrame.documentElement?.classList.contains('pf-theme-dark') || 
-              cockpitFrame.body?.classList.contains('pf-theme-dark')) {
+          if (cockpitFrame.documentElement?.classList.contains('pf-theme-dark') ||
+            cockpitFrame.body?.classList.contains('pf-theme-dark')) {
             return 'dark';
           }
         } catch (e) {
@@ -215,7 +201,7 @@ export default {
         }
 
         return 'light';
-        
+
       } catch (error) {
         console.debug('Theme detection error:', error);
         return 'light';
@@ -246,24 +232,24 @@ export default {
       const cockpitLang = this.getCockpitLanguage();
       const supportedLanguages = ['en', 'tr', 'de', 'fr', 'es'];
       const finalLang = supportedLanguages.includes(cockpitLang) ? cockpitLang : 'en';
-      
+
       // Global değişken olarak sakla
       window.COCKPIT_LANGUAGE = finalLang;
-      
+
       // i18n'i başlat ve kilitle
       if (this.$i18n) {
         this.$i18n.initializeFromApp(finalLang);
       }
-      
+
       this.currentCockpitLanguage = finalLang;
       document.documentElement.lang = finalLang;
-      
+
       try {
         localStorage.setItem('app-language', finalLang);
       } catch (e) {
         // Storage error - ignore
       }
-      
+
       this.languageInitialized = true;
     },
 
@@ -274,7 +260,7 @@ export default {
       const cockpitTheme = this.getCockpitTheme();
       this.applyTheme(cockpitTheme);
       this.themeInitialized = true;
-      
+
       // Tema izlemeyi başlat
       this.startThemeWatching();
     },
@@ -282,12 +268,12 @@ export default {
     // Temayı uygula
     applyTheme(theme) {
       const isDark = theme === 'dark';
-      
+
       if (this.isDarkTheme !== isDark || this.currentCockpitTheme !== theme) {
-        
+
         this.isDarkTheme = isDark;
         this.currentCockpitTheme = theme;
-        
+
         if (isDark) {
           document.body.classList.add('pf-theme-dark');
           document.documentElement.setAttribute('data-theme', 'dark');
@@ -295,7 +281,7 @@ export default {
           document.body.classList.remove('pf-theme-dark');
           document.documentElement.setAttribute('data-theme', 'light');
         }
-                
+
         try {
           localStorage.setItem('app-theme', theme);
         } catch (e) {
@@ -305,7 +291,7 @@ export default {
     },
 
     startThemeWatching() {
-      
+
       // Storage değişikliklerini dinle (sadece shell:style)
       this.handleStorageThemeChangeBound = (e) => {
         if (e.key === 'shell:style' && e.newValue !== e.oldValue) {
@@ -317,9 +303,9 @@ export default {
           }, 100);
         }
       };
-      
+
       window.addEventListener('storage', this.handleStorageThemeChangeBound);
-      
+
       // Sistem tema değişikliklerini de dinle (fallback)
       if (window.matchMedia) {
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -331,7 +317,7 @@ export default {
             }
           }, 100);
         };
-        
+
         if (mediaQuery.addEventListener) {
           mediaQuery.addEventListener('change', this.mediaQueryWatcher);
         }
@@ -362,8 +348,8 @@ export default {
         if (window.MutationObserver && targetElements.length > 0) {
           const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
-              if (mutation.type === 'attributes' && 
-                  (mutation.attributeName === 'class' || mutation.attributeName === 'data-theme')) {
+              if (mutation.type === 'attributes' &&
+                (mutation.attributeName === 'class' || mutation.attributeName === 'data-theme')) {
                 setTimeout(() => {
                   const newTheme = this.getCockpitTheme();
                   if (newTheme !== this.currentCockpitTheme) {
@@ -392,7 +378,7 @@ export default {
 
     // Tema izlemeyi durdur
     stopThemeWatching() {
-      
+
       // Storage listener'ı kaldır
       if (this.handleStorageThemeChangeBound) {
         window.removeEventListener('storage', this.handleStorageThemeChangeBound);
@@ -410,33 +396,33 @@ export default {
     },
 
     // Uygulamayı başlat
-    initializeApp() {  
+    initializeApp() {
       this.initializeLanguage();
       this.initializeTheme();
-      
+
     },
 
     // Global refresh
     async handleRefresh() {
       this.globalLoading = true
-      
+
       try {
         const promises = []
-        
+
         if (this.$refs.containerManager) {
           promises.push(this.$refs.containerManager.refreshContainers())
         }
-        
+
         if (this.$refs.imageManager) {
           promises.push(this.$refs.imageManager.refreshImages())
         }
-        
+
         await Promise.all(promises)
-        
+
         this.lastUpdateTime = new Date()
         this.successMessage = this.$t('refreshSuccess')
         this.clearSuccessAfterDelay()
-        
+
       } catch (error) {
         console.error('Global refresh error:', error)
       } finally {
@@ -470,31 +456,31 @@ export default {
         this.successMessage = null
       }, 3000)
     },
-    
+
     formatTime(date) {
       const currentLocale = this.currentCockpitLanguage || 'en'
       const localeString = currentLocale === 'tr' ? 'tr-TR' : 'en-US'
       return date.toLocaleTimeString(localeString)
     }
   },
-  
+
   created() {
     // Sadece dili başlat, tema DOM gerektirir
     this.initializeLanguage();
   },
-  
+
   mounted() {
     this.$nextTick(() => {
       this.initializeApp();
     });
   },
-  
+
   beforeUnmount() {
     // Dil kilidini aç
     if (this.$i18n?.unlockLanguageChanges) {
       this.$i18n.unlockLanguageChanges();
     }
-    
+
     // Tema izlemeyi durdur
     this.stopThemeWatching();
   }
@@ -641,7 +627,6 @@ export default {
 </style>
 
 <style scoped>
-
 /* Toast Alert Styles - Floating at top right */
 .alert-toast {
   position: fixed;
@@ -660,6 +645,7 @@ export default {
     opacity: 0;
     transform: translateX(100%);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -674,6 +660,7 @@ export default {
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -691,7 +678,7 @@ export default {
     flex-direction: column;
     align-items: flex-start !important;
   }
-  
+
   .pf-v5-c-timestamp {
     margin-top: 0.5rem;
   }

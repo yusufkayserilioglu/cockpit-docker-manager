@@ -230,6 +230,10 @@ export const translations = {
     totalNetworkIO: 'Total Network I/O',
     totalDiskIO: 'Total Disk I/O',
 
+    //SystemStats
+    cpuusage: 'CPU Usage (%)',
+    memoryusage: 'Memory Usage (%)',
+
   },
   
 tr: {
@@ -464,6 +468,9 @@ tr: {
   totalNetworkIO: 'Toplam Ağ G/Ç',
   totalDiskIO: 'Toplam Disk G/Ç',
 
+  //SystemStats
+  cpuusage: 'CPU Kullanımı (%)',
+  memoryusage: 'Bellek Kullanımı (%)',
 }
 
 }
