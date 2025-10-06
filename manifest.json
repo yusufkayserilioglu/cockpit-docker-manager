@@ -1,12 +1,16 @@
 {
-    "version": "3.5.0",
-    "requires": {
-        "cockpit": "195"
-    },
-
-    "tools": {
-        "index": {
-            "label": "DockerX"
-        }
+  "version": "5.0.0",
+  "requires": {
+    "cockpit": "215"
+  },
+  "preload": ["po.js"],
+  "menu": {
+    "index": {
+      "label": "Docker Management",
+      "order": 30,
+      "path": "index.html"
     }
-}
+  },
+  "description": "Docker Container Management",
+  "name": "dockermanager"
+} 
