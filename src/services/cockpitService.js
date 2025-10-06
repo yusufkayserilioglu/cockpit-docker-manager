@@ -37,6 +37,7 @@ class CockpitService {
       try {
         const proc = this.cockpit.spawn([command, ...args], {
           err: 'message',
+          superuser: 'try',
           ...options
         })
 
@@ -510,7 +511,6 @@ class CockpitService {
     return 0
   }
 
-  // Container çalıştırma metodu - YENİ
   async runContainer(config) {
     try {
       const args = ['run']
