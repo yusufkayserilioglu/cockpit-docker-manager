@@ -53,7 +53,7 @@ All operations are executed through Cockpit’s backend and reflected immediatel
 1. Clone this repository:
 
     ```bash
-    git clone https://gitlab.com/yourusername/cockpit-docker-management.git
+    git clone https://gitlab.com/yusuf.kayserilioglu/cockpit-dockermanager.git
     Copy the module to Cockpit’s web service directory:
     ```
 
