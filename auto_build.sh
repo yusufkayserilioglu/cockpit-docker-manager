@@ -1,7 +1,7 @@
 #!/bin/bash
 
-PROJECT_DIR="/home/aselsan/Desktop/cockpit-docker-update/vue-container-manager"
-DIST_DIR="/home/aselsan/Desktop/cockpit-docker-update/vue-container-manager/dist"
+PROJECT_DIR="/home/yusuf/Desktop/cockpit-docker-update/vue-container-manager"
+DIST_DIR="/home/yusuf/Desktop/cockpit-docker-update/vue-container-manager/dist"
 TARGET_DIR="/usr/share/cockpit/dockerx"
 
 # Renkler
